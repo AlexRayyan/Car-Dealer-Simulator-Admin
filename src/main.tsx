@@ -22,5 +22,5 @@ return <div className={dark?'app dark':'app'}><aside><div className="brand"><spa
 // The live component fixture is compiled only in the isolated test build.
 const root=createRoot(document.getElementById('root')!);
 if(import.meta.env.MODE==='test'&&new URLSearchParams(location.search).has('campaign-fixture')){
- const {CampaignFixture}=await import('./campaign-fixture');root.render(<CampaignFixture/>);
+ void import('./campaign-fixture').then(({CampaignFixture})=>root.render(<CampaignFixture/>));
 }else root.render(<App/>);
