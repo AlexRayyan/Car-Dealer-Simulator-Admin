@@ -11,7 +11,7 @@
 .celestial-root>aside{background:color-mix(in srgb,var(--panel) 96%,transparent)}
 .celestial-root article{box-shadow:var(--surface-shadow),inset 0 1px var(--surface-edge)}
 .celestial-root .topbar{border-color:color-mix(in srgb,var(--line) 90%,transparent)}
-.theme-changing,.theme-changing article,.theme-changing>aside,.theme-changing .modal,.theme-changing .modal-head,.theme-changing .profile-menu,.theme-changing .detail,.theme-changing .section-icon,.theme-changing .search-field,.theme-changing .compose-preview,.theme-changing .preview-device,.theme-changing .status-chip,.theme-changing .safe-state,.theme-changing .system-rows>div{transition:background-color .65s var(--celestial-ease),border-color .65s var(--celestial-ease),box-shadow .65s var(--celestial-ease)}
+.theme-changing,.theme-changing article,.theme-changing>aside,.theme-changing .modal,.theme-changing .modal-head,.theme-changing .profile-menu,.theme-changing .detail,.theme-changing .section-icon,.theme-changing .search-field,.theme-changing .compose-preview,.theme-changing .preview-device,.theme-changing .status-chip,.theme-changing .safe-state,.theme-changing .system-rows>div{transition:border-color .35s var(--celestial-ease),box-shadow .65s var(--celestial-ease)}
 /* Keep foreground text and data immediately legible, rather than fading the page. */
 .sky-scene{position:relative;display:block;overflow:hidden;isolation:isolate;pointer-events:none;--sky-dur:800ms;--sky-ease:cubic-bezier(.22,.75,.24,1)}
 .sky-scene>span{position:absolute}
@@ -44,7 +44,7 @@
 .login-card .celestial-toggle{justify-self:center;background:var(--bg)!important}
 .sky-overview{position:relative;isolation:isolate;min-height:126px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:var(--surface-shadow);overflow:hidden}
 .sky-overview .overview-copy{position:relative;z-index:1;max-width:65%}
-.sky-overview>.action-button{position:relative;z-index:1;align-self:center}
+.sky-overview>.action-button{position:relative;z-index:1;align-self:center;box-shadow:0 3px 12px #183b7340}
 .sky-banner{position:absolute;inset:0 0 0 auto;width:43%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 48%);opacity:.7}
 .sky-banner .sky-wide{width:100%;height:100%}
 .sky-banner .sky-sun,.sky-banner .sky-moon{width:58px;top:10%;left:auto;right:16%}
@@ -78,10 +78,15 @@
 .preview-device{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(155deg,var(--soft),var(--panel) 58%)!important;box-shadow:0 7px 20px #0000000c}
 .preview-voucher{border-style:dashed!important}.preview-voucher .preview-game-icon{background:var(--panel)}
 .preview-reward .preview-game-icon{color:var(--success);background:color-mix(in srgb,var(--success) 13%,var(--panel))}
-.preview-announcement .preview-device p{white-space:pre-wrap}
+.preview-announcement p{white-space:pre-wrap}
 .revision-list{position:relative;gap:0!important}.revision-list:before{content:"";position:absolute;left:14px;top:18px;bottom:18px;width:1px;background:var(--line);pointer-events:none}
 .revision-list .revision-event{position:relative;gap:9px!important;padding:12px 0!important}.revision-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;color:var(--accent);background:var(--soft);border:2px solid var(--panel);flex:none;z-index:1}
 @media(hover:hover){.celestial-root .module-links button:hover,.celestial-root .theme-options button:hover{transform:translateY(-2px);box-shadow:0 5px 15px #142b4a16}.celestial-toggle:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}}
 @media(max-width:1100px){.directory-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.celestial-toggle{gap:5px!important;padding:4px 7px 4px 4px!important}.sky-compact{width:52px;height:26px}.sky-compact .sky-sun,.sky-compact .sky-moon{width:19px}.theme-toggle-label{font-size:11px}.sky-overview{padding:17px;min-height:142px}.sky-overview .overview-copy{max-width:78%}.sky-banner{width:48%;opacity:.42}.sky-banner-label{display:none}.sky-overview>.action-button{align-self:flex-start}.directory-stats>div{padding:9px;gap:7px}.directory-stats .section-icon{width:28px;height:28px}.directory-stats strong{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.celestial-root,.celestial-root *, .celestial-root *::before,.celestial-root *::after{animation:none!important;transition:none!important}.celestial-root .module-links button:hover,.celestial-root .theme-options button:hover{transform:none}}
+
+/* Switch text and its backing surface together; animate only the decorative sky,
+   ambient light and shadows, avoiding low-contrast intermediate colors. */
+.theme-changing button,.theme-changing input,.theme-changing select,.theme-changing textarea{transition:box-shadow .25s ease,transform .2s ease}
+@media(prefers-reduced-motion:reduce){.theme-changing button,.theme-changing input,.theme-changing select,.theme-changing textarea{transition:none!important}}
