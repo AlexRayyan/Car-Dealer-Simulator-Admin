@@ -1,0 +1,9 @@
+import {test,expect} from '@playwright/test';
+import {readPlayers,countPlayers,accessToken,playerErrorCode} from '../worker/players.mjs';
+import {readerError} from '../src/reader-errors';
+const url=new URL('https://example.invalid/api/players');
+test('Firestore permission errors are safely classified without repeating reads',async()=>{let calls=0;const deps={readToken:async()=> 'test',fetcher:async()=>{calls++;return new Response('private upstream details',{status:403})}};await expect(readPlayers(url,{},deps)).rejects.toMatchObject({code:'READER_PERMISSION_DENIED'});expect(calls).toBe(1)});
+test('only a rejected token retries once with new credentials',async()=>{let calls=0,invalidations=0;const deps={readToken:async()=> 'test',invalidateToken:()=>{invalidations++},fetcher:async()=>{calls++;return calls===1?new Response(null,{status:401}):Response.json({documents:[]})}};await expect(readPlayers(url,{},deps)).resolves.toEqual({players:[],nextCursor:null});expect(calls).toBe(2);expect(invalidations).toBe(1)});
+test('quota errors are not retried and count errors share diagnostic codes',async()=>{let calls=0;await expect(countPlayers({}, {readToken:async()=> 'test',fetcher:async()=>{calls++;return new Response(null,{status:429})}})).rejects.toMatchObject({code:'FIRESTORE_RATE_LIMITED'});expect(calls).toBe(1)});
+test('malformed reader configuration returns only a safe code',async()=>{try{await accessToken({FIREBASE_SERVICE_ACCOUNT_JSON:'not json'});throw Error('Unexpected success')}catch(e){expect(playerErrorCode(e)).toBe('READER_CONFIG_INVALID')}});
+test('client surfaces actionable error without upstream secret details',async()=>{const message=await readerError(Response.json({code:'READER_PERMISSION_DENIED',error:'private details'},{status:503}),'fallback');expect(message).toContain('Cloud Datastore Viewer');expect(message).not.toContain('private details');});

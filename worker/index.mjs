@@ -1,5 +1,5 @@
 import {draftApi} from './drafts.mjs';
-import {readPlayers,countPlayers,playerSnapshot} from './players.mjs';
+import {readPlayers,countPlayers,playerSnapshot,playerErrorCode} from './players.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 const project='car-dealer-simulator-3aa57';
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
@@ -22,9 +22,9 @@ export default {async fetch(request,env){
  if(identity.status!==200)return json({error:identity.status===401?'Unauthorized':'Forbidden'},identity.status);
  if(path==='/api/session'&&request.method==='GET')return json({authorized:true,liveData:!!env.FIREBASE_SERVICE_ACCOUNT_JSON});
  if(path==='/api/settings/status'&&request.method==='GET')return json({project,readerConfigured:!!env.FIREBASE_SERVICE_ACCOUNT_JSON,draftWriterConfigured:!!env.FIREBASE_DRAFT_WRITER_JSON,draftsEnabled:env.ADMIN_DRAFTS_ENABLED==='true'&&!!env.FIREBASE_DRAFT_WRITER_JSON,gameDelivery:false});
- if(path==='/api/players'&&request.method==='GET'){if(!env.FIREBASE_SERVICE_ACCOUNT_JSON)return json({error:'Firestore credentials missing',code:'CONFIG_MISSING'},503);try{return json(await readPlayers(new URL(request.url),env));}catch{return json({error:'Player data unavailable',code:'READ_FAILED'},503);}}
- if(path==='/api/players/snapshot'&&request.method==='GET'){try{return json(await playerSnapshot(env));}catch{return json({error:'Snapshot unavailable'},503);}}
- if(path==='/api/players/count'&&request.method==='GET'){try{return json(await countPlayers(env));}catch{return json({error:'Count unavailable'},503);}}
+ if(path==='/api/players'&&request.method==='GET'){if(!env.FIREBASE_SERVICE_ACCOUNT_JSON)return json({error:'Firestore credentials missing',code:'CONFIG_MISSING'},503);try{return json(await readPlayers(new URL(request.url),env));}catch(e){return json({error:'Player data unavailable',code:playerErrorCode(e)},503);}}
+ if(path==='/api/players/snapshot'&&request.method==='GET'){try{return json(await playerSnapshot(env));}catch(e){return json({error:'Snapshot unavailable',code:playerErrorCode(e)},503);}}
+ if(path==='/api/players/count'&&request.method==='GET'){try{return json(await countPlayers(env));}catch(e){return json({error:'Count unavailable',code:playerErrorCode(e)},503);}}
  if(path==='/api/drafts'||path==='/api/drafts/status')return draftApi(request,env,identity,json);
  return json({error:'Not found'},404);
 }};

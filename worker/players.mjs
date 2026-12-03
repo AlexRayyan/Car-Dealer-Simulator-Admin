@@ -1,15 +1,18 @@
 import {SignJWT,importPKCS8} from 'jose';
 const project='car-dealer-simulator-3aa57';
 let cached;
+export class PlayerReadError extends Error {constructor(code){super(code);this.code=code;}}
+export function playerErrorCode(error){return error instanceof PlayerReadError?error.code:'READ_FAILED';}
+function upstreamError(status){return new PlayerReadError(status===401?'READER_TOKEN_REJECTED':status===403?'READER_PERMISSION_DENIED':status===429?'FIRESTORE_RATE_LIMITED':status>=500?'FIRESTORE_UNAVAILABLE':'FIRESTORE_REQUEST_REJECTED');}
+export function clearReaderToken(){cached=undefined;}
 export async function accessToken(env){
  if(cached&&cached.expires>Date.now()+60000)return cached.token;
- const c=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
- if(c.project_id!==project||c.client_email!=='cds-admin-reader@'+project+'.iam.gserviceaccount.com')throw Error('Invalid configuration');
- const key=await importPKCS8(c.private_key,'RS256');
+ let c,key;try{c=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);if(c.project_id!==project||c.client_email!=='cds-admin-reader@'+project+'.iam.gserviceaccount.com')throw Error();key=await importPKCS8(c.private_key,'RS256');}catch{throw new PlayerReadError('READER_CONFIG_INVALID');}
  const assertion=await new SignJWT({scope:'https://www.googleapis.com/auth/datastore'}).setProtectedHeader({alg:'RS256'}).setIssuer(c.client_email).setAudience('https://oauth2.googleapis.com/token').setIssuedAt().setExpirationTime('5m').sign(key);
- const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion})});
- if(!r.ok)throw Error('Token unavailable');
- const data=await r.json();cached={token:data.access_token,expires:Date.now()+Number(data.expires_in)*1000};return cached.token;
+ let r;try{r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion})});}catch{throw new PlayerReadError('READER_AUTH_UNAVAILABLE');}
+ if(!r.ok){const data=await r.json().catch(()=>null);throw new PlayerReadError(data?.error==='invalid_grant'||data?.error==='invalid_client'||data?.error==='unauthorized_client'?'READER_KEY_REJECTED':r.status===429||r.status>=500?'READER_AUTH_UNAVAILABLE':'READER_AUTH_FAILED');}
+ const data=await r.json();if(typeof data.access_token!=='string'||!data.access_token||!Number.isFinite(Number(data.expires_in)))throw new PlayerReadError('READER_AUTH_FAILED');
+ cached={token:data.access_token,expires:Date.now()+Number(data.expires_in)*1000};return cached.token;
 }
 export function summarize(doc){
  const id=doc.name.split('/').pop();
@@ -21,25 +24,30 @@ export function summarize(doc){
  const number=k=>typeof s?.[k]==='number'&&Number.isFinite(s[k])?s[k]:null;
  return {id,email,userName:str('userName')||(typeof s?.userName==='string'&&s.userName.trim()?s.userName.trim():null),lastCloudSaveUtc:timestamp('lastCloudSaveUtc'),lastLoginUtc:timestamp('lastLoginUtc'),appVersion:str('appVersion'),inventoryCount:Array.isArray(s?.parkingSlots)?s.parkingSlots.filter(x=>x?.hasCar&&x.carData).length:null,deliveryCount:Array.isArray(s?.activeDeliveries)?s.activeDeliveries.length:null,money:number('money'),currentEnergy:number('currentEnergy'),playerLevel:number('playerLevel'),currentXP:number('currentXP'),currentDay:number('currentDay'),saveReadable:!!s&&typeof s==='object'&&!Array.isArray(s)};
 }
+async function readerFetch(target,env,deps,options={}){
+ const send=async()=>{const token=await deps.readToken(env);try{return await deps.fetcher(target,{...options,headers:{...options.headers,Authorization:'Bearer '+token}});}catch{throw new PlayerReadError('FIRESTORE_UNAVAILABLE');}};
+ const response=await send();
+ // Retry only an explicitly rejected access token; never repeat quota or permission failures.
+ if(response.status===401){const invalidate=deps.invalidateToken||(deps.readToken===accessToken?clearReaderToken:null);if(invalidate){invalidate();return send();}}
+ return response;
+}
 export async function readPlayers(url,env,deps={readToken:accessToken,fetcher:fetch}){
- const token=await deps.readToken(env);
  const base='https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents/usersData';
  const email=(url.searchParams.get('id')||url.searchParams.get('email'))?.trim();
  const cursor=url.searchParams.get('cursor');
  if(email&&(!/^[^\s/]+$/.test(email)||email.length>254||email==='.'||email==='..'||/^__.*__$/.test(email)))return {players:[],nextCursor:null};
  const target=new URL(email?base+'/'+encodeURIComponent(email):base);
  if(!email){target.searchParams.set('pageSize','20');if(cursor)target.searchParams.set('pageToken',cursor);}
- const r=await deps.fetcher(target,{headers:{Authorization:'Bearer '+token}});
+ const r=await readerFetch(target,env,deps);
  if(email&&r.status===404)return {players:[],nextCursor:null};
- if(!r.ok)throw Error('Read failed');
+ if(!r.ok)throw upstreamError(r.status);
  const data=await r.json();
  return {players:(email?[data]:data.documents||[]).map(summarize),nextCursor:email?null:data.nextPageToken||null};
 }
 
 export async function countPlayers(env,deps={readToken:accessToken,fetcher:fetch}){
- const token=await deps.readToken(env);
- const r=await deps.fetcher('https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents:runAggregationQuery',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'usersData'}]},aggregations:[{alias:'total',count:{}}]}})});
- if(!r.ok)throw Error('Count unavailable');
+ const r=await readerFetch('https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents:runAggregationQuery',env,deps,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'usersData'}]},aggregations:[{alias:'total',count:{}}]}})});
+ if(!r.ok)throw upstreamError(r.status);
  const data=await r.json();const value=data.find(x=>x.result?.aggregateFields?.total)?.result.aggregateFields.total.integerValue;const total=Number(value);if(!Number.isSafeInteger(total)||total<0)throw Error('Invalid count');return {total};
 }
 
