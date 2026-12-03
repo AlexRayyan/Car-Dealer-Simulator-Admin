@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'rules-tests/**'
+      - 'worker/**'
+      - 'package.json'
       - '.github/workflows/firestore-rules.yml'
 permissions:
   contents: read
@@ -24,6 +26,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - run: npm install --no-audit --no-fund
+        working-directory: .
       - run: npm install --no-audit --no-fund
       - name: Run isolated Firestore rules tests
         run: npx --no-install firebase emulators:exec --only firestore --project demo-cds-rules "npm test"

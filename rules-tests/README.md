@@ -1,3 +1,5 @@
 # Firestore rules verification
 Run the Firestore rules verification workflow in GitHub Actions, or run npm install followed by npx --no-install firebase emulators:exec --only firestore --project demo-cds-rules "npm test" in this directory using Node 22 and Java 21.
 The suite uses only synthetic data in the emulator, with no production credentials or deployment. Compare firestore.rules with the entire Firebase console editor before publishing. A passing suite confirms these rule behaviors, not production Unity runtime compatibility or service-account IAM. Verify supported game versions separately, especially any client queries, deletes, or legacy account paths. Keep a copy of current deployed rules and do not enable administrative writes until credentials have been rotated and the actual deployed rules are verified.
+
+The admin-workflows suite exercises the actual Worker draft and player functions with an emulator-only REST transport. It uses synthetic accounts, checks audit timestamps and lifecycle, and asserts original player saves are unchanged. It does not authenticate against live Google or test production IAM. No production secrets are used.
