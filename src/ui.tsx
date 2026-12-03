@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useId,useRef,useState,type ReactNode,type ButtonHTMLAttributes} from 'react';
 export function Modal({title,children,onClose,busy=false,wide=false}:{title:string;children:ReactNode;onClose:()=>void;busy?:boolean;wide?:boolean}){
  const ref=useRef<HTMLDialogElement>(null),id=useId();
  useEffect(()=>{const el=ref.current;el?.showModal();return()=>{el?.close()}},[]);
@@ -13,6 +13,6 @@ const iconPaths:Record<string,string>={plus:'M12 5v14 M5 12h14',x:'M6 6l12 12 M1
 export function UiIcon({name,size=20}:{name:string;size?:number}){return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[name]||iconPaths.chart}/></svg>}
 export function Skeleton({rows=3}:{rows?:number}){return <div className="skeleton-stack" aria-hidden="true">{Array.from({length:rows},(_,i)=><span className="skeleton-bar" key={i}/>)}</div>}
 
-export function Action({icon,children,...props}:React.ButtonHTMLAttributes<HTMLButtonElement>&{icon:string;children?:ReactNode}){return <button {...props} className={'action-button '+(props.className||'')}><UiIcon name={icon} size={17}/>{children}</button>}
+export function Action({icon,children,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{icon:string;children?:ReactNode}){return <button {...props} className={'action-button '+(props.className||'')}><UiIcon name={icon} size={17}/>{children}</button>}
 export function SectionHead({icon,title,description,children}:{icon:string;title:string;description?:string;children?:ReactNode}){return <div className="panel-heading section-head"><div className="section-identity"><span className="section-icon"><UiIcon name={icon}/></span><div><h2>{title}</h2>{description&&<p>{description}</p>}</div></div>{children&&<div className="section-tools">{children}</div>}</div>}
 export function Identity({name,subtitle}:{name:string;subtitle?:string}){return <div className="identity-cell"><span className="identity-avatar" aria-hidden="true">{name.trim().slice(0,2).toUpperCase()||'?'}</span><div><strong>{name}</strong>{subtitle&&<small>{subtitle}</small>}</div></div>}
