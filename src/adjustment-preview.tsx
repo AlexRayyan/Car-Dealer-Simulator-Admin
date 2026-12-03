@@ -1,9 +1,10 @@
+import {Modal,Toast} from './ui';
 import {DraftSubmit} from './admin-drafts';
 import {useState} from 'react';
 import {previewAdjustment} from './adjustment-validation';
 type Target={id:string;email:string|null;money:number|null;currentEnergy:number|null;saveReadable:boolean};
 export function AdjustmentPreview({player}:{player:Target}){
- const [open,setOpen]=useState(false),[kind,setKind]=useState<'cash'|'energy'>('cash'),[direction,setDirection]=useState<'add'|'deduct'>('add'),[amount,setAmount]=useState(''),[reason,setReason]=useState(''),[inform,setInform]=useState(true),[message,setMessage]=useState(''),[confirmed,setConfirmed]=useState(false);
+ const [open,setOpen]=useState(false),[kind,setKind]=useState<'cash'|'energy'>('cash'),[direction,setDirection]=useState<'add'|'deduct'>('add'),[amount,setAmount]=useState(''),[reason,setReason]=useState(''),[inform,setInform]=useState(true),[message,setMessage]=useState(''),[confirmed,setConfirmed]=useState(false),[saving,setSaving]=useState(false),[toast,setToast]=useState('');
  const result=previewAdjustment({kind,direction,amount,reason,inform,message,balance:kind==='cash'?player.money:player.currentEnergy,eligible:player.saveReadable&&!!player.email});
  function reset(){setConfirmed(false)}
  if(!open)return <button onClick={()=>setOpen(true)} disabled={!player.saveReadable||!player.email}>Preview cash / energy adjustment</button>;
@@ -16,6 +17,6 @@ export function AdjustmentPreview({player}:{player:Target}){
  {inform&&<label className="wide">In-game message<textarea required maxLength={500} value={message} onChange={e=>{setMessage(e.target.value);reset()}}/></label>}
  {result.ok?<div className="wide"><p>Current snapshot: {result.before.toLocaleString()} → Estimated balance: {result.after.toLocaleString()}</p><p>Actual result must be validated against the latest game balance and energy cap when delivered.</p></div>:<p className="wide">{result.error}</p>}
  <div className="wide toolbar"><button type="submit" disabled={!result.ok}>Review adjustment</button><button type="button" onClick={()=>{setOpen(false);reset()}}>Cancel</button></div></form>
- {confirmed&&result.ok&&player.email&&<section aria-label="Adjustment review"><h3>Review — not submitted</h3><p>Target: {player.email}</p><p>{direction==='add'?'+':'−'}{result.amount.toLocaleString()} {kind}</p><p>Reason: {reason.trim()}</p><p>Notify player: {inform?'Yes':'No'}</p>{inform&&<div className="popup"><small>IN-GAME POPUP PREVIEW</small><h3>Account adjustment</h3><p>{message}</p></div>}<DraftSubmit key={JSON.stringify([player.id,kind,direction,amount,reason,inform,message])} payload={{type:'adjustment',target:player.email,title:'Balance adjustment',resource:kind,amount:result.amount,direction,reason:reason.trim(),inform,message:inform?message:''}}/></section>}
+ {confirmed&&result.ok&&player.email&&<Modal title="Adjustment review" busy={saving} onClose={()=>setConfirmed(false)}><h3>Review — not submitted</h3><p>Target: {player.email}</p><p>{direction==='add'?'+':'−'}{result.amount.toLocaleString()} {kind}</p><p>Reason: {reason.trim()}</p><p>Notify player: {inform?'Yes':'No'}</p>{inform&&<div className="popup"><small>IN-GAME POPUP PREVIEW</small><h3>Account adjustment</h3><p>{message}</p></div>}<DraftSubmit key={JSON.stringify([player.id,kind,direction,amount,reason,inform,message])} payload={{type:'adjustment',target:player.email,title:'Balance adjustment',resource:kind,amount:result.amount,direction,reason:reason.trim(),inform,message:inform?message:''}} onBusy={setSaving} onSaved={()=>{setConfirmed(false);setAmount('');setReason('');setMessage('');setToast('Adjustment draft saved. No game delivery.')}}/></Modal>}{toast&&<Toast message={toast} onClose={()=>setToast('')}/>}
  </section>;
 }
