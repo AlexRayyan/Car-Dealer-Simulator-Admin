@@ -8,7 +8,24 @@ const auth=configured?getAuth(initializeApp(config)):null;
 export function useIdentity(){
  const [user,setUser]=useState<User|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const demo=import.meta.env.MODE==='test';
- useEffect(()=>{if(demo||!auth){setReady(true);return;}return onIdTokenChanged(auth,u=>{if(u&&(!u.emailVerified||u.email?.toLowerCase()!=='sayyedrayyan7@gmail.com')){setUser(null);setError('Access denied. Use the authorized administrator account.');void signOut(auth!).catch(()=>setError('Access denied. Unable to clear session.'));}else{setUser(u);}setReady(true);},()=>{setUser(null);setReady(true);setError('Unable to verify identity.');});},[demo]);
+ useEffect(()=>{
+ if(demo||!auth){setReady(true);return;}
+ let generation=0;
+ const unsubscribe=onIdTokenChanged(auth,async u=>{
+ const current=++generation;setUser(null);setReady(false);
+ try{
+ if(!u)return;
+ const token=await u.getIdToken();
+ const response=await fetch('/api/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+ if(!response.ok)throw Error(response.status===403?'Access denied. Use the authorized administrator account.':'Unable to verify administrator session.');
+ const result=await response.json();
+ if(result.authorized!==true)throw Error('Administrator verification failed.');
+ if(current===generation){setUser(u);setError('');}
+ }catch(e){if(current===generation){setError(e instanceof Error?e.message:'Verification failed.');}}
+ finally{if(current===generation)setReady(true);}
+ },()=>{generation++;setUser(null);setReady(true);setError('Unable to verify identity.');});
+ return ()=>{generation++;unsubscribe();};
+ },[demo]);
  async function login(){if(!auth||busy)return;setBusy(true);setError('');try{await signInWithPopup(auth,new GoogleAuthProvider());}catch{setError('Sign-in cancelled or failed. Try again.');}finally{setBusy(false);}}
  async function logout(){if(!auth||busy)return;setBusy(true);setError('');try{await signOut(auth);}catch{setError('Logout failed. Try again.');}finally{setBusy(false);}}
  return {user,ready,busy,error,login,logout,demo};
