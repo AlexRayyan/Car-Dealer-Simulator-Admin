@@ -12,17 +12,21 @@ async function accessToken(env){
  const data=await r.json();cached={token:data.access_token,expires:Date.now()+Number(data.expires_in)*1000};return cached.token;
 }
 export function summarize(doc){
- const email=decodeURIComponent(doc.name.split('/').pop());
+ const id=doc.name.split('/').pop();
+ const email=id.includes('@')?id:null;
+ const fields=doc.fields||{};
+ const str=k=>typeof fields[k]?.stringValue==='string'&&fields[k].stringValue.trim()?fields[k].stringValue.trim():null;
+ const timestamp=k=>{const n=Number(fields[k]?.integerValue??fields[k]?.doubleValue);return Number.isSafeInteger(n)&&n>0&&n<253402300800?n:null;};
  let s;try{s=JSON.parse(doc.fields?.saveJson?.stringValue||'null');}catch{s=null;}
  const number=k=>typeof s?.[k]==='number'&&Number.isFinite(s[k])?s[k]:null;
- return {email,userName:typeof s?.userName==='string'?s.userName:null,money:number('money'),currentEnergy:number('currentEnergy'),playerLevel:number('playerLevel'),currentXP:number('currentXP'),currentDay:number('currentDay'),saveReadable:!!s&&typeof s==='object'};
+ return {id,email,userName:str('userName')||(typeof s?.userName==='string'&&s.userName.trim()?s.userName.trim():null),lastCloudSaveUtc:timestamp('lastCloudSaveUtc'),lastLoginUtc:timestamp('lastLoginUtc'),appVersion:str('appVersion'),inventoryCount:Array.isArray(s?.parkingSlots)?s.parkingSlots.filter(x=>x?.hasCar&&x.carData).length:null,deliveryCount:Array.isArray(s?.activeDeliveries)?s.activeDeliveries.length:null,money:number('money'),currentEnergy:number('currentEnergy'),playerLevel:number('playerLevel'),currentXP:number('currentXP'),currentDay:number('currentDay'),saveReadable:!!s&&typeof s==='object'};
 }
 export async function readPlayers(url,env){
  const token=await accessToken(env);
  const base='https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents/usersData';
- const email=url.searchParams.get('email')?.trim();
+ const email=(url.searchParams.get('id')||url.searchParams.get('email'))?.trim();
  const cursor=url.searchParams.get('cursor');
- if(email&&(!/^[^\s/@]+@[^\s/@]+$/.test(email)||email.length>254))return {players:[],nextCursor:null};
+ if(email&&(!/^[^\s/]+$/.test(email)||email.length>254))return {players:[],nextCursor:null};
  const target=new URL(email?base+'/'+encodeURIComponent(email):base);
  if(!email){target.searchParams.set('pageSize','20');if(cursor)target.searchParams.set('pageToken',cursor);}
  const r=await fetch(target,{headers:{Authorization:'Bearer '+token}});
@@ -30,4 +34,11 @@ export async function readPlayers(url,env){
  if(!r.ok)throw Error('Read failed');
  const data=await r.json();
  return {players:(email?[data]:data.documents||[]).map(summarize),nextCursor:email?null:data.nextPageToken||null};
+}
+
+export async function countPlayers(env){
+ const token=await accessToken(env);
+ const r=await fetch('https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents:runAggregationQuery',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'usersData'}]},aggregations:[{alias:'total',count:{}}]}})});
+ if(!r.ok)throw Error('Count unavailable');
+ const data=await r.json();const value=data.find(x=>x.result?.aggregateFields?.total)?.result.aggregateFields.total.integerValue;const total=Number(value);if(!Number.isSafeInteger(total)||total<0)throw Error('Invalid count');return {total};
 }

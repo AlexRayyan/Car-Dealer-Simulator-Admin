@@ -1,0 +1,4 @@
+import {test,expect} from '@playwright/test';
+import {summarize} from '../worker/players.mjs';
+test('reads profile name and metadata from document fields',()=>{const p=summarize({name:'projects/x/databases/(default)/documents/usersData/test@example.invalid',fields:{userName:{stringValue:'Test Player'},lastCloudSaveUtc:{integerValue:'1760000000'},appVersion:{stringValue:'1.0'},saveJson:{stringValue:JSON.stringify({money:0,playerLevel:1,parkingSlots:[{hasCar:true,carData:{}}],activeDeliveries:[]})}}});expect(p).toMatchObject({userName:'Test Player',money:0,lastCloudSaveUtc:1760000000,inventoryCount:1,deliveryCount:0,email:'test@example.invalid'});});
+test('non-email identifier and unreadable save remain distinct',()=>{const p=summarize({name:'projects/x/databases/(default)/documents/usersData/legacyUID',fields:{}});expect(p).toMatchObject({id:'legacyUID',email:null,userName:null,money:null,saveReadable:false});});
