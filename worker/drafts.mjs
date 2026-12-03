@@ -44,7 +44,7 @@ export async function draftApi(request,env,identity,json,deps={readToken:accessT
  try{
  if(url.pathname==='/api/drafts'&&request.method==='GET'){
  const token=await readToken(env);const target=new URL(base+'/'+collection);target.searchParams.set('pageSize','20');target.searchParams.set('orderBy','createdAt desc');const cursor=url.searchParams.get('cursor');if(cursor)target.searchParams.set('pageToken',cursor);
- const r=await fetcher(target,{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('List failed');const d=await r.json();
+ const r=await fetcher(target.href.replace(/\+/g,'%20'),{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('List failed');const d=await r.json();
  return json({records:(d.documents||[]).map(unpack),nextCursor:d.nextPageToken||null});
  }
  if(url.pathname==='/api/drafts'&&request.method==='POST'){
