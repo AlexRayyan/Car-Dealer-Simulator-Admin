@@ -1,0 +1,2 @@
+import {test,expect} from '@playwright/test';
+test('mobile navigation opens and closes on selection',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');const menu=page.getByRole('button',{name:'Menu',exact:true});await expect(menu).toBeVisible();await menu.click();await page.getByRole('navigation').getByRole('button',{name:'Players',exact:true}).click();await expect(page.getByRole('heading',{name:'Players',exact:true})).toBeVisible();await expect(menu).toHaveAttribute('aria-expanded','false');});
