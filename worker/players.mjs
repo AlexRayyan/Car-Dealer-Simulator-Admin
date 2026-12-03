@@ -46,7 +46,7 @@ export async function countPlayers(env){
 export function snapshotStats(players,complete,now=Math.floor(Date.now()/1000)){
  const sum=(field)=>players.reduce((a,p)=>a+(Number.isSafeInteger(p[field])&&p[field]>=0?p[field]:0),0);
  const known=field=>players.filter(p=>Number.isSafeInteger(p[field])&&p[field]>=0).length;
- return {records:players.length,complete,readable:players.filter(p=>p.saveReadable).length,cash:sum('money'),cashKnown:known('money'),energy:sum('currentEnergy'),energyKnown:known('currentEnergy'),recentLogin:players.filter(p=>p.lastLoginUtc>=now-604800&&p.lastLoginUtc<=now).length,loginKnown:players.filter(p=>Number.isSafeInteger(p.lastLoginUtc)).length};
+ return {records:players.length,complete,readable:players.filter(p=>p.saveReadable).length,cash:sum('money'),cashKnown:known('money'),energy:sum('currentEnergy'),energyKnown:known('currentEnergy'),recentLogin:players.filter(p=>Number.isSafeInteger(p.lastLoginUtc)&&p.lastLoginUtc>=now-604800&&p.lastLoginUtc<=now).length,loginKnown:players.filter(p=>Number.isSafeInteger(p.lastLoginUtc)).length};
 }
 export async function playerSnapshot(env){
  const all=[];let cursor=null;
