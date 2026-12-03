@@ -1,8 +1,34 @@
-import {useEffect,useId,useRef,useState,type ReactNode,type ButtonHTMLAttributes} from 'react';
+import {useEffect,useLayoutEffect,useId,useRef,useState,type ReactNode,type ButtonHTMLAttributes} from 'react';
+// Native modal dialogs make the background inert, but do not lock document scrolling.
+const openDialogs=new Set<HTMLDialogElement>();
+let savedScroll:{x:number;y:number}|null=null;
+function lockDocument(dialog:HTMLDialogElement){
+ if(openDialogs.size===0){
+  savedScroll={x:window.scrollX,y:window.scrollY};
+  document.documentElement.classList.add('modal-scroll-lock');
+ }
+ openDialogs.add(dialog);
+}
+function unlockDocument(dialog:HTMLDialogElement){
+ if(!openDialogs.delete(dialog)||openDialogs.size)return;
+ document.documentElement.classList.remove('modal-scroll-lock');
+ const scroll=savedScroll;savedScroll=null;
+ if(scroll)window.scrollTo({left:scroll.x,top:scroll.y,behavior:'auto'});
+}
 export function Modal({title,children,onClose,busy=false,wide=false}:{title:string;children:ReactNode;onClose:()=>void;busy?:boolean;wide?:boolean}){
  const ref=useRef<HTMLDialogElement>(null),id=useId();
- useEffect(()=>{const el=ref.current;el?.showModal();return()=>{el?.close()}},[]);
- return <dialog ref={ref} className={'modal'+(wide?' modal-wide':'')} aria-labelledby={id} onCancel={e=>{e.preventDefault();if(!busy)onClose()}}><div className="modal-head"><h2 id={id}>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" disabled={busy} onClick={onClose}><UiIcon name="x"/></button></div><div className="modal-body">{children}</div></dialog>;
+ useLayoutEffect(()=>{
+  const el=ref.current;if(!el)return;
+  const previous=document.activeElement;
+  lockDocument(el);
+  try{el.showModal()}catch(error){unlockDocument(el);throw error}
+  return ()=>{
+   if(el.open)el.close();
+   unlockDocument(el);
+   if(previous instanceof HTMLElement&&previous.isConnected&&(!openDialogs.size||Array.from(openDialogs).some(d=>d.contains(previous))))previous.focus({preventScroll:true});
+  };
+ },[]);
+ return <dialog ref={ref} className={'modal'+(wide?' modal-wide':'')} aria-labelledby={id} aria-busy={busy||undefined} onCancel={e=>{e.preventDefault();if(!busy)onClose()}}><div className="modal-head"><h2 id={id}>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" disabled={busy} onClick={onClose}><UiIcon name="x"/></button></div><div className="modal-body" tabIndex={0} aria-label={title+' content'}>{children}</div></dialog>;
 }
 export function Status({value}:{value:string}){return <span className={'status-chip '+(['draft','ready','cancelled'].includes(value)?value:'neutral')}>{value==='ready'?'Ready':value==='cancelled'?'Cancelled':value==='draft'?'Draft':value}</span>}
 export function Toast({message,onClose}:{message:string;onClose:()=>void}){const ref=useRef(onClose);ref.current=onClose;useEffect(()=>{const timer=setTimeout(()=>ref.current(),6500);return()=>clearTimeout(timer)},[message]);return <div className="toast" role="status"><span className="toast-mark" aria-hidden="true"><UiIcon name="check"/></span><div>{message}</div><button aria-label="Dismiss notification" onClick={onClose}>×</button></div>}

@@ -38,3 +38,17 @@ button,input,select,textarea{transition:background-color .17s ease,border-color 
 @media(max-width:1120px){.dashboard-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-bottom{grid-template-columns:minmax(0,1fr)}.compose-workspace{grid-template-columns:minmax(0,1fr)}.compose-preview{max-width:none}.settings-layout{grid-template-columns:minmax(0,1fr)}.modern-app{grid-template-columns:204px minmax(0,1fr)}}
 @media(max-width:700px){.modern-app{grid-template-columns:minmax(0,1fr)}.modern-app main{padding:16px 12px 30px}.overview-heading{align-items:flex-start;flex-direction:column;margin-bottom:18px}.overview-heading h2{font-size:22px}.dashboard-kpi{gap:9px}.dashboard-kpi .kpi-card{padding:13px;min-height:132px}.snapshot-toolbar{align-items:flex-start;flex-direction:column}.snapshot-toolbar .section-tools{width:100%}.snapshot-toolbar .section-tools button{flex:1}.module-links{grid-template-columns:1fr}.section-head .section-tools{width:100%}.section-head .section-tools button{flex:1}.section-head{gap:13px}.module-toolbar{align-items:stretch}.view-tabs{flex:1;min-width:0;justify-content:stretch}.view-tabs .action-button{flex:1;font-size:11px;padding:7px 8px}.module-toolbar>.action-button{flex:1}.record-summary{gap:6px}.record-summary>div{padding:9px}.record-summary .status-chip{font-size:10px;padding:4px 6px}.history-card .scroll table{min-width:700px}.player-directory .scroll table{min-width:660px}.form-actions .action-button{white-space:normal}.system-rows strong{max-width:53%}.settings-layout{gap:12px}.section-identity h2{font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Modal scrolling: the document stays put, even when a nested dialog is open. */
+html{scrollbar-gutter:stable}
+html.modal-scroll-lock,html.modal-scroll-lock body{overflow:hidden!important;overscroll-behavior:none;scroll-behavior:auto!important}
+.modal[open]{display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;overscroll-behavior:none;max-width:calc(100vw - 32px);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);margin:auto;min-width:0}
+.modal-head{position:relative;top:auto;flex:0 0 auto;min-width:0}
+.modal-head h2{min-width:0}
+.modal-head .icon-button{flex-shrink:0}
+.modal-body{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;scroll-padding:12px}
+.modal-body:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.modal-body .scroll{overscroll-behavior:contain}
+.modal-body input,.modal-body select,.modal-body textarea{max-width:100%;min-width:0}
+.profile-menu{max-width:calc(100vw - 32px);max-height:min(360px,70dvh);overflow:auto;overscroll-behavior:contain}
+@media(max-width:700px){.modal[open]{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px)}.modal-body{scrollbar-gutter:auto}.modal-head{gap:10px}}
