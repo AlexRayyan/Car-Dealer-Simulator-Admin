@@ -55,7 +55,7 @@ export async function draftApi(request,env,identity,json,deps={readToken:accessT
  if(x.parentId!==undefined){
  if(!validId(x.parentId)||!['edit','ready','deactivate','cancel'].includes(x.action))return json({error:'Invalid revision'},400);
  const reader=await readToken(env);
- const get=async id=>fetch(base+'/'+collection+'/'+id,{headers:{Authorization:'Bearer '+reader}});
+ const get=async id=>fetcher(base+'/'+collection+'/'+id,{headers:{Authorization:'Bearer '+reader}});
  const prior=await get(x.parentId);if(prior.status===404)return json({error:'Record not found'},404);if(!prior.ok)throw Error('Read failed');
  const parent=unpack(await prior.json());
  if(parent.payload.type==='voucher'&&parent.payload.title!==payload.title)return json({error:'Voucher codes cannot be changed. Create a new code instead.'},409);
