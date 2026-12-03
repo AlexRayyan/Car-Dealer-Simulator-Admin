@@ -1,0 +1,10 @@
+import {test,expect} from '@playwright/test';
+import {authorize} from '../worker/index.mjs';
+const request=new Request('https://example.com/api/session',{headers:{Authorization:'Bearer example'}});
+const now=Math.floor(Date.now()/1000);
+const claims={sub:'uid',iat:now,auth_time:now,email:'sayyedrayyan7@gmail.com',email_verified:true,firebase:{sign_in_provider:'google.com'}};
+test('missing token denied',async()=>{expect((await authorize(new Request('https://example.com'))).status).toBe(401)});
+test('invalid signature denied',async()=>{expect((await authorize(request,async()=>{throw Error('invalid')})).status).toBe(401)});
+test('verified administrator allowed',async()=>{expect((await authorize(request,async()=>({payload:claims}))).status).toBe(200)});
+test('other accounts denied',async()=>{expect((await authorize(request,async()=>({payload:{...claims,email:'other@example.com'}}))).status).toBe(403)});
+test('unverified email denied',async()=>{expect((await authorize(request,async()=>({payload:{...claims,email_verified:false}}))).status).toBe(403)});
