@@ -29,7 +29,9 @@ async function emulatorFetch(input,init={}){
  assert.equal(url.origin,origin);
  let body=init.body;
  if(body){const obj=JSON.parse(body);for(const w of obj.writes||[]){assert.ok(w.update.name.startsWith('projects/'+prod+'/databases/(default)/documents/cdsAdminDrafts/'));assert.equal(w.currentDocument.exists,false);w.update.name=w.update.name.replace('projects/'+prod+'/','projects/'+project+'/');}body=JSON.stringify(obj);}
- return fetch(url,{...init,body});
+ const result=await fetch(url,{...init,body});
+ if(!result.ok)console.error('Emulator response',url.pathname,url.search,result.status,await result.clone().text());
+ return result;
 }
 const deps={readToken,writeToken:readToken,fetcher:emulatorFetch};
 const records=[];
