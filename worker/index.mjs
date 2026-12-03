@@ -1,6 +1,6 @@
 import {readPlayers} from './players.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
-const project='car-dealer-simulator-5e5c0';
+const project='car-dealer-simulator-3aa57';
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export async function authorize(request,verify=jwtVerify){
