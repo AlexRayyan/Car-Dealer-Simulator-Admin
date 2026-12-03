@@ -7,6 +7,8 @@ const messages:Record<string,string>={
  READER_TOKEN_REJECTED:'Firestore rejected the reader access token after a retry. Check the service account credentials.',
  READER_PERMISSION_DENIED:'Firestore denied the reader service account access. Verify its Cloud Datastore Viewer role in the correct Firebase project.',
  FIRESTORE_RATE_LIMITED:'Firestore request limit reached. Try again later.',
+ READER_RUNTIME_ERROR:'The server could not initialize the Firestore request. Contact the administrator.',
+ FIRESTORE_NETWORK_ERROR:'The server could not connect to Firestore. Try Refresh.',
  FIRESTORE_UNAVAILABLE:'Firestore is temporarily unavailable. Try Refresh.',
  FIRESTORE_REQUEST_REJECTED:'Firestore rejected the request. Check the database configuration.',
  READ_FAILED:'Unable to retrieve player data. Try Refresh.'
