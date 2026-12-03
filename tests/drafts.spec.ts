@@ -1,5 +1,7 @@
-import {test,expect} from '@playwright/test';import {validateDraft,draftWrite} from '../worker/drafts.mjs';
+import {test,expect} from '@playwright/test';import {validateDraft,draftWrite,allowedTransition,revisionId,revisionWrite} from '../worker/drafts.mjs';
 const sample={type:'reward',title:'Welcome',target:'all',resource:'cash',amount:100,inform:false,message:''};
 test('draft validation rejects invalid amounts and targets',()=>{expect(()=>validateDraft({...sample,amount:-1})).toThrow();expect(()=>validateDraft({...sample,target:'bad'})).toThrow();expect(validateDraft(sample).amount).toBe(100)});
 test('draft writes are create-only and separate from player saves',()=>{const d=draftWrite('test','admin',validateDraft(sample));expect(d.writes[0].currentDocument.exists).toBe(false);expect(d.writes[0].update.name).toContain('/cdsAdminDrafts/');expect(d.writes[0].update.fields.status.stringValue).toBe('draft')});
 test('voucher and message validation',()=>{expect(()=>validateDraft({...sample,type:'voucher',title:'CODE',limit:1,perPlayer:2})).toThrow();expect(()=>validateDraft({...sample,inform:true})).toThrow()});
+
+test('draft lifecycle is append-only and ready never delivers',async()=>{expect(allowedTransition('cancelled','edit')).toBe(false);expect(allowedTransition('draft','ready')).toBe(true);expect(allowedTransition('ready','deactivate')).toBe(true);const id=await revisionId('parent');expect(id).toBe(await revisionId('parent'));const d=revisionWrite(id,'admin',validateDraft(sample),{id:'parent'},'ready','request');expect(d.writes[0].currentDocument.exists).toBe(false);expect(d.writes[0].update.fields.status.stringValue).toBe('ready');expect(d.writes[0].update.fields.parentId.stringValue).toBe('parent');});
