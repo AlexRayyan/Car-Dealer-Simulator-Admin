@@ -1,7 +1,7 @@
 import {SignJWT,importPKCS8} from 'jose';
 const project='car-dealer-simulator-3aa57';
 let cached;
-async function accessToken(env){
+export async function accessToken(env){
  if(cached&&cached.expires>Date.now()+60000)return cached.token;
  const c=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
  if(c.project_id!==project||c.client_email!=='cds-admin-reader@'+project+'.iam.gserviceaccount.com')throw Error('Invalid configuration');
