@@ -21,14 +21,14 @@ export function Modal({title,children,onClose,busy=false,wide=false}:{title:stri
   const el=ref.current;if(!el)return;
   const previous=document.activeElement;
   lockDocument(el);
-  try{el.showModal()}catch(error){unlockDocument(el);throw error}
+  try{el.showModal();el.querySelector<HTMLElement>('[data-dialog-autofocus]')?.focus({preventScroll:true})}catch(error){unlockDocument(el);throw error}
   return ()=>{
    if(el.open)el.close();
    unlockDocument(el);
    if(previous instanceof HTMLElement&&previous.isConnected&&(!openDialogs.size||Array.from(openDialogs).some(d=>d.contains(previous))))previous.focus({preventScroll:true});
   };
  },[]);
- return <dialog ref={ref} className={'modal'+(wide?' modal-wide':'')} aria-labelledby={id} aria-busy={busy||undefined} onCancel={e=>{e.preventDefault();if(!busy)onClose()}}><div className="modal-head"><h2 id={id}>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" disabled={busy} onClick={onClose}><UiIcon name="x"/></button></div><div className="modal-body" tabIndex={0} aria-label={title+' content'}>{children}</div></dialog>;
+ return <dialog ref={ref} className={'modal'+(wide?' modal-wide':'')} aria-labelledby={id} aria-busy={busy||undefined} onCancel={e=>{e.preventDefault();e.stopPropagation();if(e.target!==e.currentTarget||Array.from(openDialogs)[openDialogs.size-1]!==ref.current)return;if(!busy)onClose()}}><div className="modal-head"><h2 id={id}>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" disabled={busy} onClick={onClose}><UiIcon name="x"/></button></div><div className="modal-body" tabIndex={0} aria-label={title+' content'}>{children}</div></dialog>;
 }
 export function Status({value}:{value:string}){return <span className={'status-chip '+(['draft','ready','cancelled'].includes(value)?value:'neutral')}>{value==='ready'?'Ready':value==='cancelled'?'Cancelled':value==='draft'?'Draft':value}</span>}
 export function Toast({message,onClose}:{message:string;onClose:()=>void}){const ref=useRef(onClose);ref.current=onClose;useEffect(()=>{const timer=setTimeout(()=>ref.current(),6500);return()=>clearTimeout(timer)},[message]);return <div className="toast" role="status"><span className="toast-mark" aria-hidden="true"><UiIcon name="check"/></span><div>{message}</div><button aria-label="Dismiss notification" onClick={onClose}>×</button></div>}
