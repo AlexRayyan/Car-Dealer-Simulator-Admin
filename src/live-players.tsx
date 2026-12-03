@@ -16,7 +16,7 @@ export function LivePlayers({user}:{user:User}){
  const params=new URLSearchParams();if(email)params.set('email',email);else if(cursor)params.set('cursor',cursor);
  const token=await user.getIdToken();if(!active)return;
  const r=await fetch('/api/players?'+params,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});
- if(!r.ok)throw Error(r.status===401||r.status===403?'Session unauthorized. Sign in again.':'Unable to retrieve player data. Try Refresh.');
+ if(!r.ok){const detail=await r.json().catch(()=>null);throw Error(r.status===401||r.status===403?'Session unauthorized. Sign in again.':detail?.code==='CONFIG_MISSING'?'Firestore credentials missing. Configure the Worker secret.':'Unable to retrieve player data. Try Refresh.');}
  const data:Result=await r.json();if(!Array.isArray(data.players))throw Error('Invalid player response.');
  if(active){if(cache.current.size>=10)cache.current.delete(cache.current.keys().next().value!);cache.current.set(key,{data,time:Date.now()});setResult(data);}
  }catch(e){if(active)setError(e instanceof Error?e.message:'Player request failed.');}finally{if(active)setBusy(false);}})();

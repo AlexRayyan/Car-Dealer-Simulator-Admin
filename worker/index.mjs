@@ -20,6 +20,6 @@ export default {async fetch(request,env){
  const identity=await authorize(request);
  if(identity.status!==200)return json({error:identity.status===401?'Unauthorized':'Forbidden'},identity.status);
  if(path==='/api/session'&&request.method==='GET')return json({authorized:true,liveData:false});
- if(path==='/api/players'&&request.method==='GET'){try{return json(await readPlayers(new URL(request.url),env));}catch{return json({error:'Player data unavailable'},503);}}
+ if(path==='/api/players'&&request.method==='GET'){if(!env.FIREBASE_SERVICE_ACCOUNT_JSON)return json({error:'Firestore credentials missing',code:'CONFIG_MISSING'},503);try{return json(await readPlayers(new URL(request.url),env));}catch{return json({error:'Player data unavailable',code:'READ_FAILED'},503);}}
  return json({error:'Not found'},404);
 }};

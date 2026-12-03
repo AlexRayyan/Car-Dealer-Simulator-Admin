@@ -11,5 +11,6 @@
   },
   "workers_dev": true,
   "preview_urls": false,
-  "main": "worker/index.mjs"
+  "main": "worker/index.mjs",
+  "keep_vars": true
 }
