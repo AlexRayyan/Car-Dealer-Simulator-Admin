@@ -22,7 +22,7 @@ function App(){
  const identity=useIdentity(),[profile,setProfile]=useState(false),[navOpen,setNavOpen]=useState(false),[page,setPage]=useState<Page>('Dashboard'),[dark,setDark]=useState(()=>localStorage.getItem('cds-theme')!=='light'),[command,setCommand]=useState(false),[query,setQuery]=useState('');
  const profileRef=useRef<HTMLDivElement>(null);
  const toggle=()=>{localStorage.setItem('cds-theme',dark?'light':'dark');setDark(!dark)};
- function navigate(p:Page){setPage(p);setNavOpen(false);setProfile(false);setCommand(false);setQuery('');window.scrollTo({top:0,behavior:'instant'});}
+ function navigate(p:Page){setPage(p);setNavOpen(false);setProfile(false);setCommand(false);setQuery('');window.scrollTo({top:0,behavior:'auto'});}
  const authorized=identity.demo||!!identity.user;
  useEffect(()=>{if(!authorized)return;const listener=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();setCommand(true);setQuery('');}if(e.key==='Escape')setProfile(false);};window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener)},[authorized]);
  useEffect(()=>{if(!profile)return;const close=(e:PointerEvent)=>{if(!profileRef.current?.contains(e.target as Node))setProfile(false)};document.addEventListener('pointerdown',close);return()=>document.removeEventListener('pointerdown',close)},[profile]);
