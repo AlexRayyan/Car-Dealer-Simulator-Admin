@@ -1,3 +1,4 @@
+import {readPlayers} from './players.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 const project='car-dealer-simulator-5e5c0';
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
@@ -19,5 +20,6 @@ export default {async fetch(request,env){
  const identity=await authorize(request);
  if(identity.status!==200)return json({error:identity.status===401?'Unauthorized':'Forbidden'},identity.status);
  if(path==='/api/session'&&request.method==='GET')return json({authorized:true,liveData:false});
+ if(path==='/api/players'&&request.method==='GET'){try{return json(await readPlayers(new URL(request.url),env));}catch{return json({error:'Player data unavailable'},503);}}
  return json({error:'Not found'},404);
 }};
