@@ -14,6 +14,8 @@ test('configuration draft can be edited, reviewed, retained across navigation an
  await expect(review.getByRole('columnheader',{name:'Published'})).toBeVisible();
  await expect(review.getByRole('columnheader',{name:'Proposed'})).toBeVisible();
  await expect(review.getByRole('button',{name:'Publish confirmed changes'})).toBeDisabled();
+ await expect(review.locator('.environment-banner')).toHaveAttribute('data-environment','production');
+ await expect(review.locator('.environment-banner')).toContainText('Demo preview');
  await expect(page.locator('html')).toHaveClass(/modal-scroll-lock/);
  await review.getByRole('button',{name:'Close dialog'}).click();
  await page.getByRole('button',{name:'Players',exact:true}).first().click();
@@ -79,10 +81,14 @@ test('environment switch confirms and clears isolated configuration drafts',asyn
  await expect(page.getByRole('dialog')).toContainText('discard unsaved configuration changes');
  await page.getByRole('button',{name:'Switch and discard draft'}).click();
  await expect(page.getByText('Sandbox — isolated testing')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Sandbox',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.environment-sticky')).toHaveAttribute('data-environment','sandbox');
  await expect(page.getByRole('spinbutton',{name:/Starting money/})).toHaveValue('5000');
  await expect(page.getByRole('button',{name:'Players',exact:true})).toBeDisabled();
  await page.getByRole('button',{name:'Production',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('affect real players');
  await page.getByRole('button',{name:'Switch',exact:true}).click();
  await expect(page.getByText('Production — live environment')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Production',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.environment-sticky')).toHaveAttribute('data-environment','production');
 });
