@@ -70,3 +70,19 @@ test('light theme and mobile module navigation work with configuration forms',as
  const noOverflow=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
  expect(noOverflow).toBeTruthy();
 });
+
+test('environment switch confirms and clears isolated configuration drafts',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'Game Configuration',exact:true}).click();
+ await page.getByRole('spinbutton',{name:/Starting money/}).fill('6500');
+ await page.getByRole('button',{name:'Sandbox',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('discard unsaved configuration changes');
+ await page.getByRole('button',{name:'Switch and discard draft'}).click();
+ await expect(page.getByText('Sandbox — isolated testing')).toBeVisible();
+ await expect(page.getByRole('spinbutton',{name:/Starting money/})).toHaveValue('5000');
+ await expect(page.getByRole('button',{name:'Players',exact:true})).toBeDisabled();
+ await page.getByRole('button',{name:'Production',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('affect real players');
+ await page.getByRole('button',{name:'Switch',exact:true}).click();
+ await expect(page.getByText('Production — live environment')).toBeVisible();
+});

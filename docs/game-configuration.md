@@ -49,3 +49,16 @@ The source fixture is the Unity-exported **Docs/AgentTeam/RemoteConfig/firebase.
 ## Deployment after Phase 6.5 approval
 
 The production-only `REMOTE_CONFIG_PUBLISH_ENABLED` switch is managed in Cloudflare runtime variables, not committed as a true value or forced to false by each deployment. The Worker fails closed when the binding is absent or not exactly true; `keep_vars: true` preserves existing dashboard-managed variables on deployments. Preview URLs remain disabled. For local or separate sandbox Workers, explicitly set the flag to false and use sandbox-only credentials. Never copy production secrets into a preview. After deploying, confirm the live status endpoint and settings. To suspend publication, set the production runtime variable to false; subsequent ordinary deployments should retain that setting. No Firebase configuration values are changed by this deployment procedure.
+
+## Phase 6.6: one website, two isolated configuration environments
+
+The hosted Admin Panel retains its existing production Google administrator login. Sandbox uses the same verified administrator identity for management authorization, but its data requests have explicit /api/sandbox/ routes. It never reads production Firebase credentials or uses a production data endpoint. Sandbox player, voucher, reward and announcement tools are disabled until a separate test data backend exists. Unity sandbox authentication and package registration are independent.
+
+Set only the following new production Worker bindings for Sandbox access, keeping all existing production bindings unchanged:
+
+- SANDBOX_FIREBASE_REMOTE_CONFIG_JSON: encrypted JSON for cds-admin-remote-config@cds-admin-sandbox.iam.gserviceaccount.com.
+- SANDBOX_REMOTE_CONFIG_CONFIRMATION_SECRET: independent random 32-byte or longer secret.
+- SANDBOX_FIREBASE_AUDIT_JSON: encrypted JSON for cds-admin-sandbox-audit@cds-admin-sandbox.iam.gserviceaccount.com. Create the default Firestore database in the sandbox and grant this account only datastore.entities.create, datastore.entities.get and datastore.entities.list in the sandbox project (read/list for history; create for immutable audit entries). Do not grant update/delete or any production access.
+- SANDBOX_REMOTE_CONFIG_PUBLISH_ENABLED: false until setup and validation succeed; true only after the sandbox audit writer and isolated publication are ready to test.
+
+The switch remounts configuration state, warns about dirty drafts, and requires explicit confirmation before switching. Each environment has separate ETags, history, scoped service tokens, publication confirmation issuers and audit endpoints. An unavailable sandbox binding fails closed. Production routes and authorization remain unchanged. Use the sandbox's **Export published group for Production review** action after approving tested values, switch to Production and import the delta, then validate and explicitly approve the live changes. No automatic promotion or direct live write is performed.

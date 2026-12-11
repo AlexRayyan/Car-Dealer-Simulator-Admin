@@ -178,7 +178,7 @@ function compactedEdit(before:Json|undefined,stored:Json|undefined,after:Json):J
  return next;
 }
 
-export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean}){
+export function GameConfiguration({user,isDemo,environment='production',onStateChange}:{user:User|null;isDemo:boolean;environment?:'sandbox'|'production';onStateChange?:(state:{dirty:boolean;busy:boolean})=>void}){
  const [snapshot,setSnapshot]=useState<Snapshot|null>(isDemo?demo:null);
  const [published,setPublished]=useState<Fields>(()=>isDemo?decode(demo.template):{});
  const [draft,setDraft]=useState<Fields>({});
@@ -204,7 +204,7 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
  const token=user?.getIdToken.bind(user);
  async function api<T>(path='',body?:unknown):Promise<T>{
   if(!token)throw Error('Sign in as an administrator.');
-  const result=await fetch('/api/remote-config'+path,{method:body?'POST':'GET',cache:'no-store',
+  const result=await fetch((environment==='sandbox'?'/api/sandbox/remote-config':'/api/remote-config')+path,{method:body?'POST':'GET',cache:'no-store',
    headers:{Authorization:'Bearer '+await token(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   const data=await result.json();
   if(!result.ok){
@@ -233,6 +233,7 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
  useEffect(()=>{if(!isDemo&&user)void run(reload);},[user,isDemo]);
  const values={...published,...draft};
  const dirty=Object.keys(draft).length>0;
+ useEffect(()=>{onStateChange?.({dirty,busy});},[dirty,busy,onStateChange]);
  const errors=snapshot?validateConfiguration(values):[];
  const current=values[module];
  const defaults=bundledDefaults[module];
@@ -251,7 +252,7 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
  }
  function selectModule(key:string){setModule(key);setSearch('');}
  function exportDelta(){
-  saveJson('game-configuration.delta.json',{parameters:Object.fromEntries(Object.entries(draft).map(([key,value])=>[
+  saveJson('game-configuration-'+environment+'.delta.json',{parameters:Object.fromEntries(Object.entries(draft).map(([key,value])=>[
    key,{valueType:'JSON',defaultValue:{value:JSON.stringify(value)}}
   ]))});
  }
@@ -317,9 +318,9 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
   });
  }
  return <section className="module-panel cfg-panel">
-  <SectionHead icon="chart" title="Remote Config" description="Changes take effect when Unity next launches with the downloaded configuration.">
+  <SectionHead icon="chart" title="Remote Config" description={environment==='sandbox'?'Sandbox only. Test changes here before importing an approved delta into Production.':'Production. Compatible Unity clients activate validated changes on a subsequent launch.'}>
    {!isDemo&&<Action icon="refresh" disabled={busy} onClick={()=>dirty?setDiscard(true):void run(reload)}>Reload published</Action>}
-   {snapshot&&<Action icon="list" disabled={busy} onClick={()=>openEditor('delta')}>Import delta</Action>}{snapshot&&<Action icon='list' onClick={()=>saveJson('firebase-published-template.json',snapshot.template)}>Export published</Action>}
+   {snapshot&&<Action icon="list" disabled={busy} onClick={()=>openEditor('delta')}>Import delta</Action>}{snapshot&&<Action icon='list' onClick={()=>saveJson('firebase-'+environment+'-published-template.json',snapshot.template)}>Export published</Action>}
   </SectionHead>
   {error&&<p role="alert" className="cfg-alert">{error}</p>}
   {notice&&<p role="status">{notice}</p>}{conflict.length>0&&<details open><summary>Firebase changes since this draft was opened</summary><DiffTable diff={conflict}/></details>}
@@ -361,6 +362,7 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
        {module==='facility_unlock_config'&&Array.isArray(effective)&&<FacilityEditor rows={effective.filter(record)} onChange={rows=>update(module,rows)} search={search.trim().toLowerCase()}/>}
        {module==='vehicle_catalog'&&Array.isArray(effective)&&<CatalogEditor readOnly={current===undefined} rows={effective.filter(record)}
         onChange={rows=>current!==undefined&&update(module,rows)} search={search.trim().toLowerCase()}/>}
+       {environment==='sandbox'&&!dirty&&current!==undefined&&Object.hasOwn(bundledDefaults,module)&&module!=='config_metadata'&&<p><Action icon="list" onClick={()=>saveJson('sandbox-approved-'+module+'.delta.json',{parameters:{[module]:{valueType:'JSON',defaultValue:{value:JSON.stringify(current)}}}})}>Export published group for Production review</Action></p>}
        {record(effective)&&record(defaults)&&<FieldEditor fields={effective} defaults={defaults} search={search.trim().toLowerCase()} onChange={editFields}/>}
       </>}
     </div></div>
@@ -373,9 +375,9 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
    {editor.mode==='delta'&&<label>Load a JSON file <input type='file' accept='.json,application/json' onChange={e=>{const file=e.currentTarget.files?.[0];if(!file)return;if(file.size>262144){setEditorError('The delta must be smaller than 256 KiB.');return;}void file.text().then(content=>setEditor({...editor,text:content})).catch(()=>setEditorError('The selected file could not be read.'));}}/></label>}{editorError&&<p role='alert' className="cfg-alert">{editorError}</p>}
    <Action icon="check" className="primary" onClick={applyJson}>Validate and add to draft</Action></Modal>}
   {approval&&<Modal title={approval.request.rollbackVersion?'Review rollback':'Review configuration changes'} wide busy={busy} onClose={()=>setApproval(null)}>
-   <div className="cfg-review-intro"><p>{approval.request.rollbackVersion?'Restore settings from Firebase version '+approval.request.rollbackVersion+' as a new version.':'Publish reviewed settings as a new Firebase version.'} {isDemo?'Demo only.':'Compatible game clients activate validated changes on a subsequent launch.'}</p><p>Proposed revision <strong>{approval.preview.revision}</strong></p></div><DiffTable diff={approval.preview.diff} from="Published" to={approval.request.rollbackVersion?'Restored':'Proposed'}/>
+   <div className="cfg-review-intro"><p>{approval.request.rollbackVersion?'Restore settings from Firebase version '+approval.request.rollbackVersion+' as a new version.':'Publish reviewed settings as a new Firebase version.'} {isDemo?'Demo only.':'Compatible game clients activate validated changes on a subsequent launch.'}</p><p><strong>{environment==='sandbox'?'SANDBOX — test configuration only':'PRODUCTION — affects compatible live games'}</strong></p><p>Proposed revision <strong>{approval.preview.revision}</strong></p></div><DiffTable diff={approval.preview.diff} from="Published" to={approval.request.rollbackVersion?'Restored':'Proposed'}/>
    <div className="cfg-review-actions">{enabled?<label className="cfg-check"><input type="checkbox" checked={acknowledged} onChange={e=>setAcknowledged(e.currentTarget.checked)}/>
-    I approve publishing these changes to the Firebase client template.</label>:<p>{isDemo?'Demo preview.':'Publishing is disabled for this Cloudflare environment.'}</p>}
+    I approve publishing these changes to the {environment==='sandbox'?'Sandbox':'Production'} Firebase client template.</label>:<p>{isDemo?'Demo preview.':'Publishing is disabled for this Cloudflare environment.'}</p>}
    <Action icon="check" className="primary" disabled={!acknowledged||!enabled||busy||!approval.preview.diff.length} onClick={publish}>Publish confirmed changes</Action></div>
   </Modal>}
  </section>;
