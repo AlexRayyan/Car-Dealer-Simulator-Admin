@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:config": "node --test tests/game-config-contract.test.mjs"
   },
   "dependencies": {
     "firebase": "^12.0.0",

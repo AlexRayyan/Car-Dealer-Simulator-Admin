@@ -17,6 +17,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      - run: npm run test:config
       - run: npm run build -- --mode test
       - run: npx playwright install --with-deps chromium
       - run: npm test
