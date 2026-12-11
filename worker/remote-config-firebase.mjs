@@ -1,10 +1,25 @@
 import {importPKCS8, SignJWT} from 'jose';
 
-const project = 'car-dealer-simulator-3aa57';
-const account = `cds-admin-remote-config@${project}.iam.gserviceaccount.com`;
+export const productionProject = 'car-dealer-simulator-3aa57';
+export const sandboxProject = 'cds-admin-sandbox';
 const tokenUrl = 'https://oauth2.googleapis.com/token';
-const endpoint = `https://firebaseremoteconfig.googleapis.com/v1/projects/${project}/remoteConfig`;
-let cached;
+const cache = new Map();
+export function projectFor(environment) {
+  if (environment === 'production') return productionProject;
+  if (environment === 'sandbox') return sandboxProject;
+  throw new RemoteConfigError(400, 'INVALID_ENVIRONMENT', 'Unknown configuration environment.');
+}
+export function configurationBindings(env, environment) {
+  projectFor(environment);
+  if (environment === 'production') return env;
+  return {
+    FIREBASE_REMOTE_CONFIG_JSON:env.SANDBOX_FIREBASE_REMOTE_CONFIG_JSON,
+    FIREBASE_DRAFT_WRITER_JSON:env.SANDBOX_FIREBASE_AUDIT_JSON,
+    REMOTE_CONFIG_CONFIRMATION_SECRET:env.SANDBOX_REMOTE_CONFIG_CONFIRMATION_SECRET,
+    REMOTE_CONFIG_PUBLISH_ENABLED:env.SANDBOX_REMOTE_CONFIG_PUBLISH_ENABLED,
+    REMOTE_CONFIG_RATE_LIMITER:env.REMOTE_CONFIG_RATE_LIMITER,
+  };
+}
 
 export class RemoteConfigError extends Error {
   constructor(status, code, message, details = {}) {
@@ -13,15 +28,17 @@ export class RemoteConfigError extends Error {
   }
 }
 
-export async function remoteConfigAccessToken(env, fetcher) {
-  const credentials = env.FIREBASE_REMOTE_CONFIG_JSON;
+async function serviceAccessToken(credentials, fetcher, project, accountName, scope) {
+  const account = `${accountName}@${project}.iam.gserviceaccount.com`;
+  const cacheKey = project + ':' + accountName + ':' + scope;
+  const cached = cache.get(cacheKey);
   if (cached?.credentials === credentials && cached.expires > Date.now() + 60_000) return cached.token;
   let assertion;
   try {
     const service = JSON.parse(credentials);
     if (service.project_id !== project || service.client_email !== account) throw Error();
     const key = await importPKCS8(service.private_key, 'RS256');
-    assertion = await new SignJWT({scope:'https://www.googleapis.com/auth/firebase.remoteconfig'})
+    assertion = await new SignJWT({scope})
       .setProtectedHeader({alg:'RS256'}).setIssuer(account).setAudience(tokenUrl)
       .setIssuedAt().setExpirationTime('5m').sign(key);
   } catch {
@@ -36,15 +53,22 @@ export async function remoteConfigAccessToken(env, fetcher) {
   if (typeof data?.access_token !== 'string' || !data.access_token || !Number.isFinite(Number(data.expires_in))) {
     throw new RemoteConfigError(503, 'REMOTE_CONFIG_AUTH_FAILED', 'Firebase credentials could not be exchanged. Check the service account key.');
   }
-  cached = {credentials, token:data.access_token, expires:Date.now() + Number(data.expires_in) * 1000};
-  return cached.token;
+  cache.set(cacheKey, {credentials, token:data.access_token, expires:Date.now() + Number(data.expires_in) * 1000});
+  return data.access_token;
+}
+export function remoteConfigAccessToken(env, fetcher, environment = 'production') {
+  return serviceAccessToken(env.FIREBASE_REMOTE_CONFIG_JSON, fetcher, projectFor(environment), 'cds-admin-remote-config', 'https://www.googleapis.com/auth/firebase.remoteconfig');
+}
+export function sandboxAuditAccessToken(env, fetcher) {
+  return serviceAccessToken(env.FIREBASE_DRAFT_WRITER_JSON, fetcher, sandboxProject, 'cds-admin-sandbox-audit', 'https://www.googleapis.com/auth/datastore');
 }
 
 export function validEtag(etag) {
   return typeof etag === 'string' && /^(?:"[!\x23-\x29\x2b-\x7e]{1,254}"|[\w.+=:-]{1,256})$/.test(etag);
 }
 
-export function remoteConfigClient(fetcher, token) {
+export function remoteConfigClient(fetcher, token, environment = 'production') {
+  const endpoint = `https://firebaseremoteconfig.googleapis.com/v1/projects/${projectFor(environment)}/remoteConfig`;
   function send(url, options = {}) {
     return fetcher(url, {
       ...options, redirect:'error', signal:AbortSignal.timeout(10_000),

@@ -3,7 +3,7 @@ import {exportPKCS8, generateKeyPair, jwtVerify, SignJWT} from 'jose';
 import worker, {authorize} from '../worker/index.mjs';
 import {bundledDefaults} from '../shared/game-config.mjs';
 import {remoteConfigApi} from '../worker/remote-config.mjs';
-import {remoteConfigAccessToken} from '../worker/remote-config-firebase.mjs';
+import {remoteConfigAccessToken,configurationBindings} from '../worker/remote-config-firebase.mjs';
 
 const base = 'https://admin.test/api/remote-config';
 const etag = '"etag-20"';
@@ -278,4 +278,49 @@ test('expired confirmation is rejected without Firebase or Firestore writes', as
   expect(await response.json()).toMatchObject({code:'CONFIRMATION_INVALID'});
   expect(firebase.realPuts()).toHaveLength(0);
   expect(firebase.audited).toHaveLength(0);
+});
+
+test('sandbox routes require authorization and never inherit production credentials',async()=>{
+ const scoped=configurationBindings(env,'sandbox');
+ expect(scoped.FIREBASE_REMOTE_CONFIG_JSON).toBeUndefined();
+ expect(scoped.FIREBASE_DRAFT_WRITER_JSON).toBeUndefined();
+ expect(scoped.REMOTE_CONFIG_CONFIRMATION_SECRET).toBeUndefined();
+ expect(scoped.REMOTE_CONFIG_PUBLISH_ENABLED).toBeUndefined();
+ for(const route of ['/api/sandbox/remote-config','/api/sandbox/remote-config/publish','/api/sandbox/audit']){
+  expect((await worker.fetch(new Request('https://admin.test'+route),env)).status).toBe(401);
+ }
+ const response=await remoteConfigApi(new Request('https://admin.test/api/sandbox/remote-config/status'),env,owner,(body:unknown,status=200)=>Response.json(body,{status}),{environment:'sandbox'});
+ expect(await response.json()).toEqual({configured:false,publishEnabled:false});
+});
+test('sandbox Remote Config rejects a production service account before token exchange',async()=>{
+ await expect(remoteConfigAccessToken({FIREBASE_REMOTE_CONFIG_JSON:JSON.stringify({project_id:'car-dealer-simulator-3aa57',client_email:'cds-admin-remote-config@car-dealer-simulator-3aa57.iam.gserviceaccount.com'})},async()=>{throw Error('must not fetch');},'sandbox')).rejects.toMatchObject({code:'REMOTE_CONFIG_CREDENTIAL_INVALID'});
+});
+test('sandbox validation and publish use only sandbox endpoints and audit document names',async()=>{
+ const mock=fake();
+ const sandboxEnv={...env,SANDBOX_FIREBASE_REMOTE_CONFIG_JSON:'sandbox-config',SANDBOX_FIREBASE_AUDIT_JSON:'sandbox-audit',SANDBOX_REMOTE_CONFIG_PUBLISH_ENABLED:'true',SANDBOX_REMOTE_CONFIG_CONFIRMATION_SECRET:env.REMOTE_CONFIG_CONFIRMATION_SECRET};
+ let template=structuredClone(mock.initial), writes=0, audits=0;
+ const request=(route:string,body?:unknown,environment:'sandbox'|'production'='sandbox')=>remoteConfigApi(new Request('https://admin.test/api/'+(environment==='sandbox'?'sandbox/':'')+'remote-config'+route,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}),sandboxEnv,owner,(value:unknown,status=200)=>Response.json(value,{status}),{environment,
+  fetcher:async(input:string,init:RequestInit={})=>{
+   const url=new URL(input);
+   expect(url.pathname).toContain('cds-admin-sandbox');
+   if(url.host==='firestore.googleapis.com'){
+    const write=JSON.parse(String(init.body)).writes[0];
+    expect(write.update.name).toContain('projects/cds-admin-sandbox/');
+    audits++;return Response.json({});
+   }
+   if(init.method==='PUT'){
+    if(!url.searchParams.has('validateOnly')){writes++;template=JSON.parse(String(init.body));template.version.versionNumber='21';}
+    return Response.json({});
+   }
+   return Response.json(template,{headers:{ETag:writes?'"etag-21"':etag}});
+  },
+  getToken:async scoped=>{expect(scoped.FIREBASE_REMOTE_CONFIG_JSON).toBe('sandbox-config');return 'test-token';},
+  getAuditToken:async scoped=>{expect(scoped.FIREBASE_DRAFT_WRITER_JSON).toBe('sandbox-audit');return 'test-audit';}
+ });
+ const preview=await request('/preview',{etag,changes});expect(preview.status).toBe(200);
+ const approval=await preview.json();expect(writes).toBe(0);
+ const cross=await request('/publish',{etag,changes,confirmed:true,confirmationToken:approval.confirmationToken},'production');
+ expect(cross.status).toBe(400);expect((await cross.json()).code).toBe('CONFIRMATION_INVALID');expect(writes).toBe(0);
+ const publish=await request('/publish',{etag,changes,confirmed:true,confirmationToken:approval.confirmationToken});
+ expect(publish.status).toBe(200);expect(writes).toBe(1);expect(audits).toBe(2);
 });

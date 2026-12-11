@@ -2,11 +2,10 @@ import {parseStrictJson} from '../shared/game-config.mjs';
 import {jwtVerify, SignJWT} from 'jose';
 import {draftWrite, draftWriterToken} from './drafts.mjs';
 import {workerFetch} from './players.mjs';
-import {firebaseError, remoteConfigAccessToken, remoteConfigClient, RemoteConfigError, validEtag} from './remote-config-firebase.mjs';
+import {firebaseError, remoteConfigAccessToken, remoteConfigClient, RemoteConfigError, validEtag, configurationBindings, projectFor, sandboxAuditAccessToken} from './remote-config-firebase.mjs';
 import {canonical, isRecord, prepareTemplate, revisionOf, sameTemplate} from './remote-config-template.mjs';
 
 const prefix = '/api/remote-config';
-const auditEndpoint = 'https://firestore.googleapis.com/v1/projects/car-dealer-simulator-3aa57/databases/(default)/documents:commit';
 const bodyLimit = 256 * 1024;
 const issuer = 'cds-admin-remote-config-preview';
 const encoder = new TextEncoder();
@@ -19,10 +18,10 @@ function publishEnabled(env) {
     typeof env.REMOTE_CONFIG_RATE_LIMITER?.limit === 'function';
 }
 
-async function limit(request, env, identity) {
+async function limit(request, env, identity, environment) {
   const binding = env.REMOTE_CONFIG_RATE_LIMITER;
   if (!binding) throw new RemoteConfigError(503, 'RATE_LIMIT_CONFIG_MISSING', 'Remote Config request throttling is not configured.');
-  const {success} = await binding.limit({key:`${identity.uid}:${request.method === 'GET' ? 'read' : 'write'}`});
+  const {success} = await binding.limit({key:`${identity.uid}:${environment}:${request.method === 'GET' ? 'read' : 'write'}`});
   if (!success) throw new RemoteConfigError(429, 'RATE_LIMITED', 'Remote Config request limit reached. Wait one minute and try again.');
 }
 
@@ -69,10 +68,10 @@ async function digest(candidate, body) {
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function readConfirmation(body, identity, secret) {
+async function readConfirmation(body, identity, secret, environment) {
   try {
     const {payload} = await jwtVerify(body.confirmationToken, secret, {
-      issuer, subject:identity.uid, algorithms:['HS256'], requiredClaims:['exp','jti','revision','candidate'],
+      issuer:issuer+':'+environment, subject:identity.uid, algorithms:['HS256'], requiredClaims:['exp','jti','revision','candidate'],
     });
     if (typeof payload.jti !== 'string' || !/^[a-f0-9-]{36}$/.test(payload.jti) || typeof payload.revision !== 'string') throw Error();
     return payload;
@@ -92,17 +91,19 @@ async function stale(client, known) {
   return new RemoteConfigError(409, 'ETAG_CONFLICT', 'Firebase changed after this draft was loaded. Refresh and review the current template.', latest);
 }
 
-async function auditWrite(env, fetcher, identity, record, status, getAuditToken) {
-  const token = await getAuditToken(env);
+async function auditWrite(env, fetcher, identity, record, status, getAuditToken, environment) {
+  const project = projectFor(environment);
+  const auditEndpoint = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents:commit`;
+  const token = await getAuditToken(env, fetcher);
   const id = `remote_config_${record.id}`;
   const operation = record.rollbackVersion ? 'rollback' : 'publish';
   const payload = {
     type:'remote-config', title:`Game configuration ${operation}`, target:'all', inform:false, message:'',
     reason:`${record.previousRevision ?? 'No revision'} → ${record.newRevision} · ${record.fields.length} affected fields`,
-    ...record, operation, result:status,
+    ...record, operation, result:status, environment,
   };
   const result = status !== 'attempted';
-  const write = draftWrite(result ? `${id}_result` : id, identity.uid, payload);
+  const write = draftWrite(result ? `${id}_result` : id, identity.uid, payload, project);
   Object.assign(write.writes[0].update.fields, {
     action:{stringValue:`remote-config-${operation}-${status}`}, status:{stringValue:status}, rootId:{stringValue:id},
     ...(result ? {parentId:{stringValue:id}} : {}),
@@ -140,11 +141,13 @@ async function publishCandidate(client, current, candidate) {
   return {status:'unverified', error:new RemoteConfigError(502, 'PUBLISH_UNVERIFIED', 'Publication could not be verified. Check the latest template and Firebase history before starting another attempt.')};
 }
 
-export async function remoteConfigApi(request, env, identity, json, {
-  fetcher = workerFetch, getToken = remoteConfigAccessToken, getAuditToken = draftWriterToken,
+export async function remoteConfigApi(request, rawEnv, identity, json, {
+  fetcher = workerFetch, getToken = remoteConfigAccessToken, environment = 'production',
+  getAuditToken = environment === 'sandbox' ? sandboxAuditAccessToken : draftWriterToken,
 } = {}) {
+  const env = configurationBindings(rawEnv, environment);
   const url = new URL(request.url);
-  const route = url.pathname.slice(prefix.length);
+  const route = url.pathname.slice((environment === 'sandbox' ? '/api/sandbox/remote-config' : prefix).length);
   const read = request.method === 'GET';
   const publishing = request.method === 'POST' && route === '/publish';
   const previewing = request.method === 'POST' && route === '/preview';
@@ -155,7 +158,7 @@ export async function remoteConfigApi(request, env, identity, json, {
     if (!(read && ['', '/version', '/history'].includes(route)) && !publishing && !previewing) {
       return json({error:'Remote Config endpoint not found.'},404);
     }
-    await limit(request, env, identity);
+    await limit(request, env, identity, environment);
     if (!configured) throw new RemoteConfigError(503, 'REMOTE_CONFIG_MISSING', 'The Remote Config service account secret is not configured.');
     if (publishing && !publishEnabled(env)) throw new RemoteConfigError(503, 'PUBLISH_DISABLED', 'Remote Config publishing is disabled or missing its audit or confirmation configuration.');
     if (previewing && !usableSecret(env.REMOTE_CONFIG_CONFIRMATION_SECRET)) throw new RemoteConfigError(503, 'CONFIRMATION_CONFIG_MISSING', 'The Remote Config confirmation secret is not configured.');
@@ -166,15 +169,15 @@ export async function remoteConfigApi(request, env, identity, json, {
       if ((route === '/version' && !validVersion(version)) || (route === '/history' && cursor && (cursor.length > 1024 || !/^[\x21-\x7e]+$/.test(cursor)))) {
         throw new RemoteConfigError(400, 'INVALID_QUERY', 'Provide a valid Firebase version or history cursor.');
       }
-      const client = remoteConfigClient(fetcher, await getToken(env, fetcher));
+      const client = remoteConfigClient(fetcher, await getToken(env, fetcher, environment), environment);
       if (route === '/history') return json(await client.history(cursor));
       return json(await client.get(route === '/version' ? version : null));
     }
 
     const body = await requestBody(request, publishing);
     const secret = encoder.encode(env.REMOTE_CONFIG_CONFIRMATION_SECRET);
-    const confirmation = publishing ? await readConfirmation(body, identity, secret) : null;
-    const client = remoteConfigClient(fetcher, await getToken(env, fetcher));
+    const confirmation = publishing ? await readConfirmation(body, identity, secret, environment) : null;
+    const client = remoteConfigClient(fetcher, await getToken(env, fetcher, environment), environment);
     const current = await client.get();
     if (current.etag !== body.etag) throw await stale(client, current);
     const id = confirmation?.jti ?? crypto.randomUUID();
@@ -190,7 +193,7 @@ export async function remoteConfigApi(request, env, identity, json, {
       }
       await response.body?.cancel();
       const confirmationToken = await new SignJWT({revision, candidate:stamp}).setProtectedHeader({alg:'HS256'})
-        .setIssuer(issuer).setSubject(identity.uid).setJti(id).setExpirationTime('10m').sign(secret);
+        .setIssuer(issuer+':'+environment).setSubject(identity.uid).setJti(id).setExpirationTime('10m').sign(secret);
       return json({diff, confirmationToken, revision});
     }
 
@@ -200,7 +203,7 @@ export async function remoteConfigApi(request, env, identity, json, {
       fields:diff.map(row => row.path), rollbackVersion:body.rollbackVersion ?? null,
       previousTemplateVersion:current.template.version?.versionNumber ?? null,
     };
-    try { await auditWrite(env, fetcher, identity, record, 'attempted', getAuditToken); }
+    try { await auditWrite(env, fetcher, identity, record, 'attempted', getAuditToken, environment); }
     catch (error) {
       if (error instanceof RemoteConfigError && error.code === 'OPERATION_ALREADY_RECORDED') throw error;
       throw new RemoteConfigError(503, 'AUDIT_UNAVAILABLE', 'The audit record could not be verified. Firebase publication was not attempted.');
@@ -213,7 +216,7 @@ export async function remoteConfigApi(request, env, identity, json, {
       await auditWrite(env, fetcher, identity, {
         ...record, currentTemplateVersion:outcome.snapshot?.template.version?.versionNumber ?? null,
         errorCode:outcome.error?.code ?? null, superseded:!!outcome.superseded,
-      }, outcome.status, getAuditToken);
+      }, outcome.status, getAuditToken, environment);
     } catch {
       throw new RemoteConfigError(502, 'PUBLISH_AUDIT_INCOMPLETE', 'The publication result could not be stored in the audit log. Check Firebase history and the audit log before starting another attempt.', {revision, firebaseVerified:outcome.status === 'verified'});
     }

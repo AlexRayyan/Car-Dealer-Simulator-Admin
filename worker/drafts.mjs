@@ -23,7 +23,7 @@ export async function draftWriterToken(env){
  const assertion=await new SignJWT({scope:'https://www.googleapis.com/auth/datastore'}).setProtectedHeader({alg:'RS256'}).setIssuer(c.client_email).setAudience('https://oauth2.googleapis.com/token').setIssuedAt().setExpirationTime('5m').sign(key);
  const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion})});if(!r.ok)throw Error('Writer token failed');const d=await r.json();cached={token:d.access_token,expires:Date.now()+Number(d.expires_in)*1000};return cached.token;
 }
-export function draftWrite(id,actor,payload){return {writes:[{update:{name:root+'/documents/'+collection+'/'+id,fields:{actor:{stringValue:actor},payload:{stringValue:JSON.stringify(payload)},status:{stringValue:'draft'}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}]};}
+export function draftWrite(id,actor,payload,projectId=project){return {writes:[{update:{name:'projects/'+projectId+'/databases/(default)/documents/'+collection+'/'+id,fields:{actor:{stringValue:actor},payload:{stringValue:JSON.stringify(payload)},status:{stringValue:'draft'}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}]};}
 export function allowedTransition(status,action){
  return (status==='draft'&&['edit','ready','cancel'].includes(action))||(status==='ready'&&['edit','deactivate','cancel'].includes(action));
 }
@@ -36,7 +36,7 @@ export function revisionWrite(id,actor,payload,parent,action,requestId){
  Object.assign(doc.writes[0].update.fields,{status:{stringValue:status},action:{stringValue:action},parentId:{stringValue:parent.id},rootId:{stringValue:parent.rootId||parent.id},requestId:{stringValue:requestId}});
  return doc;
 }
-function unpack(x){const f=x.fields;return {id:x.name.split('/').pop(),actor:f.actor.stringValue,payload:JSON.parse(f.payload.stringValue),createdAt:f.createdAt?.timestampValue,status:f.status?.stringValue||'draft',action:f.action?.stringValue||'create',parentId:f.parentId?.stringValue||null,rootId:f.rootId?.stringValue||x.name.split('/').pop()};}
+export function unpack(x){const f=x.fields;return {id:x.name.split('/').pop(),actor:f.actor.stringValue,payload:JSON.parse(f.payload.stringValue),createdAt:f.createdAt?.timestampValue,status:f.status?.stringValue||'draft',action:f.action?.stringValue||'create',parentId:f.parentId?.stringValue||null,rootId:f.rootId?.stringValue||x.name.split('/').pop()};}
 export async function draftApi(request,env,identity,json,deps={readToken:accessToken,writeToken:draftWriterToken,fetcher:fetch}){
  const {readToken,writeToken,fetcher}=deps;
  const url=new URL(request.url);
