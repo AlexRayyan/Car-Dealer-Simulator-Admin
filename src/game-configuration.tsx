@@ -82,13 +82,13 @@ function FieldEditor({fields,defaults,onChange,search,path=''}:{fields:Fields;de
   const range=ranges[key];
   const scale=percentFields.has(key)?100:1;
   const unit=scale===100?'%':/Multiplier|Floor$|Influence$|Sensitivity$/.test(key)?'×':
-   /Price|Expense|Cost|HourlyRate/.test(key)?'$':/Seconds/.test(key)?'s':/Hours/.test(key)?'h':/MileagePerRentalHour/.test(key)?'km/h':'';
+   /Price|Expense|Cost|HourlyRate/.test(key)?'$':/Seconds/.test(key)?'s':/Hours/.test(key)?'h':/mileagePerRentalHour/i.test(key)?'km/h':'';
   return <div className="cfg-field" key={key}><label><strong>{title}{unit&&' ('+unit+')'}</strong>
    {typeof value==='boolean'?<input type="checkbox" checked={value} onChange={e=>set(key,e.currentTarget.checked)}/>:
     typeof value==='number'?<Numeric value={value*scale} name={title+(unit?' ('+unit+')':'')} min={range?.[0]===undefined?undefined:range[0]*scale}
       max={range?.[1]===undefined?undefined:range[1]*scale} step={range?.[2]?1:'any'} onChange={n=>set(key,n/scale)}/>:
     <input value={String(value??'')} onChange={e=>set(key,e.currentTarget.value)}/>}</label>
-   {descriptions[key]&&<small>{descriptions[key]}</small>}
+   {descriptions[key]&&<small>{descriptions[key]}</small>}{key==='startingMoney'&&<small>In-game dollars; applied only to newly initialized profiles.</small>}{key==='startingEnergy'&&<small>Energy points; existing saved balances are retained.</small>}
    <small>Bundled {formatted(defaultValue,scale)}{range&&' · '+formatted(range[0],scale)+' to '+formatted(range[1],scale)}</small>
    {defaultValue!==undefined&&<button type="button" className="cfg-reset" onClick={()=>set(key,defaultValue)}>Reset field</button>}</div>;
  })}</div>;
@@ -99,7 +99,7 @@ function FacilityEditor({rows,onChange,search}:{rows:Fields[];onChange:(rows:Fie
  const parents=rows.filter(row=>!['Sales parking','Rental parking'].includes(facilityType(String(row.id))));
  return <><label>Facility group <select value={filter} onChange={e=>setFilter(e.currentTarget.value)}><option value="">All facilities</option>
   {facilityLabels.map(item=><option key={item}>{item}</option>)}</select></label>
-  <div className="cfg-table" tabIndex={0} aria-label="Facility rules"><table><thead><tr><th>Facility</th><th>Available</th><th>Mode</th><th>Unlock level</th><th>Price ($)</th><th>Parent facility</th></tr></thead>
+  <p className="cfg-count">{rows.filter(row=>(!filter||facilityType(String(row.id))===filter)&&String(row.id).toLowerCase().includes(search)).length} of {rows.length} facility definitions</p><div className="cfg-table" tabIndex={0} aria-label="Facility rules"><table><thead><tr><th>Facility</th><th>Available</th><th>Mode</th><th>Unlock level</th><th>Price ($)</th><th>Parent facility</th></tr></thead>
    <tbody>{facilityLabels.filter(group=>!filter||group===filter).flatMap(group=>{
     const matching=rows.filter(row=>facilityType(String(row.id))===group&&String(row.id).toLowerCase().includes(search));
     return matching.length?[<tr key={group}><th colSpan={6} className="cfg-group-row">{group}</th></tr>,...matching.map(row=>{
@@ -133,10 +133,23 @@ function CatalogEditor({rows,onChange,search,readOnly}:{rows:Fields[];onChange:(
       onChange={e=>set(row.carID,'available',e.currentTarget.checked)}/></td></tr>;
   })}</tbody></table></div></fieldset>;
 }
-function DiffTable({diff}:{diff:Change[]}){
- return <div className="cfg-table" tabIndex={0} aria-label="Configuration changes"><table><thead><tr><th>Field</th><th>Previous</th><th>Proposed</th></tr></thead>
- <tbody>{diff.map(row=><tr key={row.path}><th>{row.path}</th><td>{show(row.before)}</td><td>{show(row.after)}</td></tr>)}</tbody></table></div>;
+function diffLabel(path:string){
+ const match=path.match(/^(?:parameterGroups\.(.+?)\.)?parameters\.([^.\[]+)(.*)$/);
+ const group=match?.[2]??path.split('.')[0];
+ const rest=match?match[3].replace(/^\.defaultValue(?:\.value)?(?=\.|\[|$)/,'').replace(/^\./,''):path.slice(group.length).replace(/^\./,'');
+ const title=modules[group]??(group==='config_metadata'?'Configuration metadata':label(group.replace(/_/g,' ')));
+ return {group:match?.[1]?title+' · '+match[1]:title,field:rest?rest.split('.').map(part=>label(part.replace(/_/g,' '))).join(' / '):'Parameter'};
 }
+function DiffValue({value}:{value:Json}){
+ if(value===null)return <span className="cfg-diff-empty">Not set / null</span>;
+ if(typeof value==='object')return <details className="cfg-diff-json"><summary>View JSON ({Array.isArray(value)?value.length+' items':Object.keys(value).length+' fields'})</summary><pre>{JSON.stringify(value,null,2)}</pre></details>;
+ return <span>{show(value)}</span>;
+}
+function DiffTable({diff,from='Previous',to='Proposed'}:{diff:Change[];from?:string;to?:string}){
+ return <div className="cfg-table cfg-diff" tabIndex={0} aria-label="Configuration changes"><table><colgroup><col className="cfg-diff-field"/><col/><col/></colgroup><thead><tr><th scope="col">Field · {diff.length} changes</th><th scope="col">{from}</th><th scope="col">{to}</th></tr></thead>
+ <tbody>{diff.map(row=>{const title=diffLabel(row.path);return <tr key={row.path}><th scope="row"><small>{title.group}</small><strong>{title.field}</strong><small className="cfg-diff-kind">{row.before===null?'Set / added':row.after===null?'Cleared / removed':'Modified'}</small><details className="cfg-diff-path"><summary>Field path</summary><code>{row.path}</code></details></th><td><DiffValue value={row.before}/></td><td><DiffValue value={row.after}/></td></tr>})}</tbody></table></div>;
+}
+const versionDate=(value?:string)=>value?new Date(value).toLocaleString():'Date unavailable';
 function compare(from:unknown,to:unknown,prefix=''):Change[]{
  if(JSON.stringify(from)===JSON.stringify(to))return [];
  if(record(from)&&record(to))return [...new Set([...Object.keys(from),...Object.keys(to)])].flatMap(key=>compare(from[key],to[key],prefix?prefix+'.'+key:key));
@@ -330,15 +343,15 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
      {module==='legacy'?<dl>{Object.keys(legacyDefaults).map(key=><div key={key}><dt><code>{key}</code></dt>
       <dd>{findParameter(snapshot.template,key)?.defaultValue?.value??'Absent'} · Compatibility for older releases. Grouped settings take precedence in current Unity.</dd></div>)}</dl>:
       module==='history'?<><Action icon="clock" disabled={isDemo||busy} onClick={()=>fetchHistory()}>Load history</Action>
-       {versions.length>0&&<><div className="cfg-history"><label>Compare from <select value={fromVersion} onChange={e=>setFromVersion(e.currentTarget.value)}>
-        <option value="">Current version</option>{versions.map(v=><option key={v.versionNumber} value={v.versionNumber}>{v.versionNumber} · {v.updateTime??'—'}</option>)}</select></label>
-        <label>Compare to <select value={toVersion} onChange={e=>setToVersion(e.currentTarget.value)}><option value="">Current version</option>
-         {versions.map(v=><option key={v.versionNumber} value={v.versionNumber}>{v.versionNumber} · {v.updateTime??'—'}</option>)}</select></label>
+       {versions.length>0&&<><div className="cfg-history"><label>Compare from <select value={fromVersion} onChange={e=>{setFromVersion(e.currentTarget.value);setVersionDiff(null);}}>
+        <option value="">Current version</option>{versions.map(v=><option key={v.versionNumber} value={v.versionNumber}>Version {v.versionNumber} · {versionDate(v.updateTime)}</option>)}</select></label>
+        <label>Compare to <select value={toVersion} onChange={e=>{setToVersion(e.currentTarget.value);setVersionDiff(null);}}><option value="">Current version</option>
+         {versions.map(v=><option key={v.versionNumber} value={v.versionNumber}>Version {v.versionNumber} · {versionDate(v.updateTime)}</option>)}</select></label>
         <Action icon="eye" disabled={busy||fromVersion===toVersion} onClick={compareVersions}>Compare versions</Action>
         <Action icon="refresh" disabled={busy||!toVersion||dirty||needsReload} onClick={()=>preview(toVersion)}>Review rollback</Action>
         {cursor&&<Action icon="plus" disabled={busy} onClick={()=>fetchHistory(cursor)}>More versions</Action>}</div>
         {dirty&&<p>Discard or publish the current draft before reviewing a rollback.</p>}</>}
-       {versionDiff&&(versionDiff.length?<DiffTable diff={versionDiff}/>:<p>No configuration differences.</p>)}</>:
+       {versionDiff&&(versionDiff.length?<DiffTable diff={versionDiff} from={fromVersion?'Version '+fromVersion:'Current version'} to={toVersion?'Version '+toVersion:'Current version'}/>:<p>No configuration differences.</p>)}</>:
       module==='calculators'?<EconomyPreviews values={values}/>:<>
        <div className="cfg-toolbar"><label>Search fields <input type="search" value={search} onChange={e=>setSearch(e.currentTarget.value)}/></label>
         {(module!=='vehicle_catalog'||current!==undefined)&&<><Action icon="refresh" onClick={()=>update(module,defaults)}>Reset group</Action>
@@ -360,10 +373,10 @@ export function GameConfiguration({user,isDemo}:{user:User|null;isDemo:boolean})
    {editor.mode==='delta'&&<label>Load a JSON file <input type='file' accept='.json,application/json' onChange={e=>{const file=e.currentTarget.files?.[0];if(!file)return;if(file.size>262144){setEditorError('The delta must be smaller than 256 KiB.');return;}void file.text().then(content=>setEditor({...editor,text:content})).catch(()=>setEditorError('The selected file could not be read.'));}}/></label>}{editorError&&<p role='alert' className="cfg-alert">{editorError}</p>}
    <Action icon="check" className="primary" onClick={applyJson}>Validate and add to draft</Action></Modal>}
   {approval&&<Modal title={approval.request.rollbackVersion?'Review rollback':'Review configuration changes'} wide busy={busy} onClose={()=>setApproval(null)}>
-   <p>Proposed revision <strong>{approval.preview.revision}</strong></p><DiffTable diff={approval.preview.diff}/>
-   {enabled?<label className="cfg-check"><input type="checkbox" checked={acknowledged} onChange={e=>setAcknowledged(e.currentTarget.checked)}/>
+   <div className="cfg-review-intro"><p>{approval.request.rollbackVersion?'Restore settings from Firebase version '+approval.request.rollbackVersion+' as a new version.':'Publish reviewed settings as a new Firebase version.'} {isDemo?'Demo only.':'Compatible game clients activate validated changes on a subsequent launch.'}</p><p>Proposed revision <strong>{approval.preview.revision}</strong></p></div><DiffTable diff={approval.preview.diff} from="Published" to={approval.request.rollbackVersion?'Restored':'Proposed'}/>
+   <div className="cfg-review-actions">{enabled?<label className="cfg-check"><input type="checkbox" checked={acknowledged} onChange={e=>setAcknowledged(e.currentTarget.checked)}/>
     I approve publishing these changes to the Firebase client template.</label>:<p>{isDemo?'Demo preview.':'Publishing is disabled for this Cloudflare environment.'}</p>}
-   <Action icon="check" className="primary" disabled={!acknowledged||!enabled||busy||!approval.preview.diff.length} onClick={publish}>Publish confirmed changes</Action>
+   <Action icon="check" className="primary" disabled={!acknowledged||!enabled||busy||!approval.preview.diff.length} onClick={publish}>Publish confirmed changes</Action></div>
   </Modal>}
  </section>;
 }

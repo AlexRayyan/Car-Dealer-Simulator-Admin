@@ -52,3 +52,7 @@ html.modal-scroll-lock,html.modal-scroll-lock body{overflow:hidden!important;ove
 .modal-body input,.modal-body select,.modal-body textarea{max-width:100%;min-width:0}
 .profile-menu{max-width:calc(100vw - 32px);max-height:min(360px,70dvh);overflow:auto;overscroll-behavior:contain}
 @media(max-width:700px){.modal[open]{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px)}.modal-body{scrollbar-gutter:auto}.modal-head{gap:10px}}
+
+/* Audit status counts refer to loaded records, not distinct operations. */
+.record-summary.audit-summary{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}
+.audit-summary>div{min-width:0}

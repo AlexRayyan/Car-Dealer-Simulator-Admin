@@ -10,6 +10,9 @@ test('configuration draft can be edited, reviewed, retained across navigation an
  await page.getByRole('button',{name:'Validate & review'}).click();
  const review=page.getByRole('dialog');
  await expect(review.getByRole('cell',{name:'6500'})).toBeVisible();
+ await expect(review.getByRole('rowheader').filter({hasText:'Starting money'})).toBeVisible();
+ await expect(review.getByRole('columnheader',{name:'Published'})).toBeVisible();
+ await expect(review.getByRole('columnheader',{name:'Proposed'})).toBeVisible();
  await expect(review.getByRole('button',{name:'Publish confirmed changes'})).toBeDisabled();
  await expect(page.locator('html')).toHaveClass(/modal-scroll-lock/);
  await review.getByRole('button',{name:'Close dialog'}).click();
@@ -25,8 +28,10 @@ test('the facility registry, legacy settings and optional catalog are separated'
  await page.getByRole('button',{name:'Game Configuration',exact:true}).click();
  await page.getByRole('button',{name:'Facility unlocks',exact:true}).click();
  await expect(page.getByRole('checkbox',{name:/ available$/})).toHaveCount(43);
+ await expect(page.getByText('43 of 43 facility definitions')).toBeVisible();
  await page.getByLabel('Facility group').selectOption('Rental parking');
  await expect(page.getByRole('checkbox',{name:/ available$/})).toHaveCount(10);
+ await expect(page.getByText('10 of 43 facility definitions')).toBeVisible();
  await page.getByRole('button',{name:'Legacy parameters'}).click();
  await expect(page.getByText('starting_money',{exact:true})).toBeVisible();
  await expect(page.getByRole('spinbutton')).toHaveCount(0);

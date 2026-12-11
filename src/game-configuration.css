@@ -31,3 +31,22 @@
 .cfg-alert{white-space:pre-wrap;border-left:3px solid #d6893a;padding:.5rem .8rem;margin:.8rem 0}
 @media(max-width:760px){.cfg-layout{grid-template-columns:1fr}.cfg-modules{display:flex;overflow:auto;gap:.35rem;padding-bottom:.45rem}.cfg-modules button{white-space:nowrap}}
 .cfg-catalog{border:0;padding:0;margin:0;min-width:0}
+
+/* Readable comparisons: long JSON never determines table column widths. */
+.cfg-workspace,.cfg-review-intro,.cfg-review-actions{min-width:0}
+.cfg-diff table{table-layout:fixed;min-width:520px}
+.cfg-diff-field{width:34%}
+.cfg-diff td,.cfg-diff th{vertical-align:top;overflow-wrap:anywhere;word-break:normal;padding:.75rem}
+.cfg-diff tbody th strong,.cfg-diff tbody th small{display:block;min-width:0}
+.cfg-diff tbody th small{margin:0 0 .3rem;opacity:.8}
+.cfg-diff .cfg-diff-kind{font-weight:400;margin-top:.35rem}
+.cfg-diff tbody td:nth-child(2){background:rgba(127,127,127,.035)}
+.cfg-diff tbody td:nth-child(3){background:rgba(55,145,100,.07);border-left:2px solid rgba(55,145,100,.35)}
+.cfg-diff-json summary,.cfg-diff-path summary{cursor:pointer;font-size:.85rem}
+.cfg-diff-json pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:15rem;overflow:auto;font-size:.8rem;margin:.5rem 0}
+.cfg-diff-path{font-weight:400;margin-top:.4rem}
+.cfg-diff-path code,.cfg-review-intro strong{overflow-wrap:anywhere}
+.cfg-diff-empty,.cfg-count{opacity:.8;font-size:.85rem}
+.cfg-review-actions{border-top:1px solid var(--line,#8885);padding-top:.8rem;margin-top:.8rem}
+.cfg-history select{max-width:100%}
+@media(max-width:760px){.cfg-diff{max-width:100%;overflow:auto}.cfg-history label{min-width:0;max-width:100%}.cfg-review-intro{overflow-wrap:anywhere}}

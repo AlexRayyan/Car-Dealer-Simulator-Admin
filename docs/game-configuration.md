@@ -45,3 +45,7 @@ The calculators use the current draft, a catalog-backed vehicle and a representa
 ## Updating the Unity contract
 
 The source fixture is the Unity-exported **Docs/AgentTeam/RemoteConfig/firebase.remoteconfig.template.json**, supplemented by Inspector range and tooltip definitions. After exporting a revised fixture from Unity, run the generator from the Unity project root. Pass the absolute output path to **shared/unity-config.fixture.json** in this checkout. Review runtime validators and formula changes independently. Run **npm run test:config** and the Admin Panel build and browser tests. The contract tests reuse rental quote and repair valuation cases from the Unity test suite.
+
+## Deployment after Phase 6.5 approval
+
+The production-only `REMOTE_CONFIG_PUBLISH_ENABLED` switch is managed in Cloudflare runtime variables, not committed as a true value or forced to false by each deployment. The Worker fails closed when the binding is absent or not exactly true; `keep_vars: true` preserves existing dashboard-managed variables on deployments. Preview URLs remain disabled. For local or separate sandbox Workers, explicitly set the flag to false and use sandbox-only credentials. Never copy production secrets into a preview. After deploying, confirm the live status endpoint and settings. To suspend publication, set the production runtime variable to false; subsequent ordinary deployments should retain that setting. No Firebase configuration values are changed by this deployment procedure.
