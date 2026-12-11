@@ -1,0 +1,1875 @@
+{
+  "groups": {
+    "config_metadata": {
+      "schemaVersion": 1,
+      "revision": "customer-negotiation-v1",
+      "catalogVersion": "bundled-v1",
+      "minGameVersion": "0.0.24",
+      "maxGameVersion": "0.0.24"
+    },
+    "player_config": {
+      "startingMoney": 5000,
+      "startingEnergy": 100
+    },
+    "progression_config": {
+      "startingLevel": 1,
+      "startingXp": 0,
+      "xpToNextLevel": 200
+    },
+    "vehicle_catalog": [
+      {
+        "carID": "1",
+        "carName": "Vorne Astra C20",
+        "type": "Sedan",
+        "rarity": "Common",
+        "unlockLevel": 1,
+        "deliveryTime": 2,
+        "carBasePrice": 8000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Vorne Astra C20"
+      },
+      {
+        "carID": "2",
+        "carName": "Roswell Urbanix 400",
+        "type": "Hatchback",
+        "rarity": "Common",
+        "unlockLevel": 1,
+        "deliveryTime": 2,
+        "carBasePrice": 9000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Roswell Urbanix 400"
+      },
+      {
+        "carID": "3",
+        "carName": "Meridian Luma 300",
+        "type": "Sedan",
+        "rarity": "Uncommon",
+        "unlockLevel": 2,
+        "deliveryTime": 3,
+        "carBasePrice": 12000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Meridian Luma 300"
+      },
+      {
+        "carID": "4",
+        "carName": "LaneStar Prime 2.5",
+        "type": "Sedan",
+        "rarity": "Common",
+        "unlockLevel": 2,
+        "deliveryTime": 3,
+        "carBasePrice": 11500,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "LaneStar Prime 2.5"
+      },
+      {
+        "carID": "5",
+        "carName": "Stronix Eloria S4",
+        "type": "Sedan",
+        "rarity": "Uncommon",
+        "unlockLevel": 3,
+        "deliveryTime": 5,
+        "carBasePrice": 15000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Stronix Eloria S4"
+      },
+      {
+        "carID": "6",
+        "carName": "Rexon Solace 180",
+        "type": "Hatchback",
+        "rarity": "Common",
+        "unlockLevel": 1,
+        "deliveryTime": 2,
+        "carBasePrice": 9500,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Rexon Solace 180"
+      },
+      {
+        "carID": "7",
+        "carName": "Oryx Helios B7",
+        "type": "Compact Sedan",
+        "rarity": "Uncommon",
+        "unlockLevel": 3,
+        "deliveryTime": 5,
+        "carBasePrice": 14000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Oryx Helios B7"
+      },
+      {
+        "carID": "8",
+        "carName": "Nexonova Vellon ST",
+        "type": "Hatchback",
+        "rarity": "Common",
+        "unlockLevel": 2,
+        "deliveryTime": 3,
+        "carBasePrice": 10500,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Nexonova Vellon ST"
+      },
+      {
+        "carID": "9",
+        "carName": "Falconer Glide 27",
+        "type": "Sedan",
+        "rarity": "Uncommon",
+        "unlockLevel": 3,
+        "deliveryTime": 4,
+        "carBasePrice": 16000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Falconer Glide 27"
+      },
+      {
+        "carID": "10",
+        "carName": "Bendico MetroLite 2X",
+        "type": "Hatchback",
+        "rarity": "Common",
+        "unlockLevel": 1,
+        "deliveryTime": 2,
+        "carBasePrice": 7000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Bendico MetroLite 2X"
+      },
+      {
+        "carID": "11",
+        "carName": "Titania Ridge X7",
+        "type": "SUV",
+        "rarity": "Uncommon",
+        "unlockLevel": 4,
+        "deliveryTime": 7,
+        "carBasePrice": 28000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Titania Ridge X7"
+      },
+      {
+        "carID": "12",
+        "carName": "Bendico Trailmaster 5X",
+        "type": "SUV",
+        "rarity": "Rare",
+        "unlockLevel": 6,
+        "deliveryTime": 10,
+        "carBasePrice": 38000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "13",
+        "carName": "Vexar Outlander GX",
+        "type": "Crossover",
+        "rarity": "Uncommon",
+        "unlockLevel": 4,
+        "deliveryTime": 7,
+        "carBasePrice": 30000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "14",
+        "carName": "Meridian Roamer 360",
+        "type": "SUV",
+        "rarity": "Common",
+        "unlockLevel": 4,
+        "deliveryTime": 6,
+        "carBasePrice": 24000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "15",
+        "carName": "Vorne Highlander R5",
+        "type": "SUV",
+        "rarity": "Uncommon",
+        "unlockLevel": 5,
+        "deliveryTime": 8,
+        "carBasePrice": 34000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "16",
+        "carName": "Nexonova Scoutor ZR",
+        "type": "Crossover",
+        "rarity": "Rare",
+        "unlockLevel": 6,
+        "deliveryTime": 10,
+        "carBasePrice": 42000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "17",
+        "carName": "Falconer Trekline V8",
+        "type": "SUV",
+        "rarity": "Uncommon",
+        "unlockLevel": 5,
+        "deliveryTime": 8,
+        "carBasePrice": 32000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "18",
+        "carName": "Roswell Terrainox 550",
+        "type": "SUV",
+        "rarity": "Common",
+        "unlockLevel": 4,
+        "deliveryTime": 6,
+        "carBasePrice": 22000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "19",
+        "carName": "Stronix Voyager M6",
+        "type": "Crossover",
+        "rarity": "Rare",
+        "unlockLevel": 6,
+        "deliveryTime": 11,
+        "carBasePrice": 45000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "20",
+        "carName": "Rexon Evereston XL",
+        "type": "SUV",
+        "rarity": "Uncommon",
+        "unlockLevel": 5,
+        "deliveryTime": 9,
+        "carBasePrice": 36000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "21",
+        "carName": "Stormer Vantage R4",
+        "type": "SUV",
+        "rarity": "Rare",
+        "unlockLevel": 7,
+        "deliveryTime": 13,
+        "carBasePrice": 60000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "22",
+        "carName": "Oryx Magnus GX",
+        "type": "SUV",
+        "rarity": "Rare",
+        "unlockLevel": 9,
+        "deliveryTime": 16,
+        "carBasePrice": 75000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "23",
+        "carName": "Falconer Raptoron 4X",
+        "type": "SUV",
+        "rarity": "Uncommon",
+        "unlockLevel": 7,
+        "deliveryTime": 13,
+        "carBasePrice": 58000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "24",
+        "carName": "Stronix Hardliner P6",
+        "type": "SUV",
+        "rarity": "Uncommon",
+        "unlockLevel": 7,
+        "deliveryTime": 13,
+        "carBasePrice": 62000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "25",
+        "carName": "Roswell MaxCruise 900",
+        "type": "SUV",
+        "rarity": "Common",
+        "unlockLevel": 7,
+        "deliveryTime": 12,
+        "carBasePrice": 52000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "26",
+        "carName": "Rexon Boulder XT",
+        "type": "Off-road SUV",
+        "rarity": "Rare",
+        "unlockLevel": 9,
+        "deliveryTime": 18,
+        "carBasePrice": 85000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "27",
+        "carName": "Dynatech Vireo LX",
+        "type": "Crossover",
+        "rarity": "Uncommon",
+        "unlockLevel": 8,
+        "deliveryTime": 14,
+        "carBasePrice": 57000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "28",
+        "carName": "Meridian RoadCruiser 800",
+        "type": "SUV",
+        "rarity": "Common",
+        "unlockLevel": 7,
+        "deliveryTime": 12,
+        "carBasePrice": 54000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "29",
+        "carName": "Nexonova HaulPro XR",
+        "type": "SUV",
+        "rarity": "Rare",
+        "unlockLevel": 9,
+        "deliveryTime": 18,
+        "carBasePrice": 92000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "30",
+        "carName": "LaneStar Elevon ZX",
+        "type": "Crossover",
+        "rarity": "Uncommon",
+        "unlockLevel": 8,
+        "deliveryTime": 15,
+        "carBasePrice": 68000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "31",
+        "carName": "Stronix Vortex R1",
+        "type": "Sports",
+        "rarity": "Epic",
+        "unlockLevel": 11,
+        "deliveryTime": 27,
+        "carBasePrice": 160000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "32",
+        "carName": "Titania Velocity KX",
+        "type": "Sports",
+        "rarity": "Epic",
+        "unlockLevel": 12,
+        "deliveryTime": 30,
+        "carBasePrice": 175000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "33",
+        "carName": "LaneStar Nebula GT",
+        "type": "Luxury Sedan",
+        "rarity": "Rare",
+        "unlockLevel": 10,
+        "deliveryTime": 23,
+        "carBasePrice": 130000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "34",
+        "carName": "Falconer Jetfire S8",
+        "type": "Sports",
+        "rarity": "Epic",
+        "unlockLevel": 12,
+        "deliveryTime": 31,
+        "carBasePrice": 190000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "35",
+        "carName": "Oryx Tempest Z9",
+        "type": "Sports Coupe",
+        "rarity": "Rare",
+        "unlockLevel": 11,
+        "deliveryTime": 25,
+        "carBasePrice": 145000,
+        "available": true,
+        "spawnWeight": 1,
+        "prefabId": "Oryx Tempest Z9"
+      },
+      {
+        "carID": "36",
+        "carName": "Dynatech Pulsar SX",
+        "type": "Sports",
+        "rarity": "Epic",
+        "unlockLevel": 13,
+        "deliveryTime": 33,
+        "carBasePrice": 200000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "37",
+        "carName": "PrimeShift AeroFlash 11",
+        "type": "Luxury Coupe",
+        "rarity": "Rare",
+        "unlockLevel": 10,
+        "deliveryTime": 22,
+        "carBasePrice": 120000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "38",
+        "carName": "Meridian RegalSport 900",
+        "type": "Luxury Sedan",
+        "rarity": "Epic",
+        "unlockLevel": 13,
+        "deliveryTime": 35,
+        "carBasePrice": 220000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "39",
+        "carName": "Vexar Thunderblade GT",
+        "type": "Sports Coupe",
+        "rarity": "Rare",
+        "unlockLevel": 11,
+        "deliveryTime": 26,
+        "carBasePrice": 155000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "40",
+        "carName": "Nexonova Hyperline 7X",
+        "type": "Sports",
+        "rarity": "Epic",
+        "unlockLevel": 13,
+        "deliveryTime": 38,
+        "carBasePrice": 250000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "41",
+        "carName": "AstroDrive Quanta RS",
+        "type": "Electric Supercar",
+        "rarity": "Legendary",
+        "unlockLevel": 14,
+        "deliveryTime": 52,
+        "carBasePrice": 380000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "42",
+        "carName": "Rexon Phantom X",
+        "type": "Supercar",
+        "rarity": "Legendary",
+        "unlockLevel": 15,
+        "deliveryTime": 57,
+        "carBasePrice": 420000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "43",
+        "carName": "Oryx IonRunner 7S",
+        "type": "Electric Sports",
+        "rarity": "Epic",
+        "unlockLevel": 14,
+        "deliveryTime": 46,
+        "carBasePrice": 320000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "44",
+        "carName": "Stronix EtherGlide E8",
+        "type": "Hyper EV",
+        "rarity": "Legendary",
+        "unlockLevel": 16,
+        "deliveryTime": 61,
+        "carBasePrice": 450000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "45",
+        "carName": "Vexar Voltshift X3",
+        "type": "Electric Sports",
+        "rarity": "Epic",
+        "unlockLevel": 14,
+        "deliveryTime": 48,
+        "carBasePrice": 340000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "46",
+        "carName": "Titania FluxDrive 100",
+        "type": "Electric Supercar",
+        "rarity": "Legendary",
+        "unlockLevel": 16,
+        "deliveryTime": 66,
+        "carBasePrice": 500000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "47",
+        "carName": "Falconer NeoPulse SE",
+        "type": "Supercar",
+        "rarity": "Epic",
+        "unlockLevel": 15,
+        "deliveryTime": 51,
+        "carBasePrice": 360000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "48",
+        "carName": "Dynatech Electra E5",
+        "type": "Electric Sedan",
+        "rarity": "Epic",
+        "unlockLevel": 14,
+        "deliveryTime": 44,
+        "carBasePrice": 300000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "49",
+        "carName": "LaneStar AeroVolt 400",
+        "type": "Luxury EV",
+        "rarity": "Legendary",
+        "unlockLevel": 17,
+        "deliveryTime": 77,
+        "carBasePrice": 600000,
+        "available": false,
+        "spawnWeight": 1
+      },
+      {
+        "carID": "50",
+        "carName": "PrimeShift Oriona X1",
+        "type": "Hypercar",
+        "rarity": "Legendary",
+        "unlockLevel": 18,
+        "deliveryTime": 93,
+        "carBasePrice": 750000,
+        "available": false,
+        "spawnWeight": 1
+      }
+    ],
+    "facility_unlock_config": [
+      {
+        "id": "repair_shop",
+        "level": 1,
+        "cost": 0,
+        "mode": "Default",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "paint_shop",
+        "level": 2,
+        "cost": 0,
+        "mode": "Level",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_4",
+        "level": 1,
+        "cost": 0,
+        "mode": "Default",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_3",
+        "level": 1,
+        "cost": 0,
+        "mode": "Default",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_2",
+        "level": 2,
+        "cost": 0,
+        "mode": "Level",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_1",
+        "level": 3,
+        "cost": 500,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_0",
+        "level": 3,
+        "cost": 1000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_5",
+        "level": 4,
+        "cost": 2000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_6",
+        "level": 5,
+        "cost": 3000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_7",
+        "level": 6,
+        "cost": 4000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_8",
+        "level": 7,
+        "cost": 5000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_9",
+        "level": 8,
+        "cost": 6000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_10",
+        "level": 9,
+        "cost": 7000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_11",
+        "level": 10,
+        "cost": 8000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_12",
+        "level": 11,
+        "cost": 9000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "LT_13",
+        "level": 12,
+        "cost": 10000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "FR_7",
+        "level": 36,
+        "cost": 33000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_0",
+        "level": 3,
+        "cost": 1000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_1",
+        "level": 5,
+        "cost": 2500,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_2",
+        "level": 5,
+        "cost": 3500,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_3",
+        "level": 7,
+        "cost": 5000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_4",
+        "level": 9,
+        "cost": 7000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_5",
+        "level": 11,
+        "cost": 9000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_6",
+        "level": 13,
+        "cost": 11000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_7",
+        "level": 15,
+        "cost": 13000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_8",
+        "level": 17,
+        "cost": 15000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "RT_9",
+        "level": 19,
+        "cost": 17000,
+        "mode": "Purchase",
+        "parentId": null,
+        "available": true
+      },
+      {
+        "id": "ML-1_0",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "ML-1_1",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "ML-1_2",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "ML-1_3",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "ML-1_4",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "ML-1_5",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "ML-1_6",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "ML-1_7",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "repair_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_0",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_1",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_2",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_3",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_4",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_5",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_6",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      },
+      {
+        "id": "MR-1_7",
+        "level": 1,
+        "cost": 0,
+        "mode": "Parent",
+        "parentId": "paint_shop",
+        "available": true
+      }
+    ],
+    "vehicle_visual_config": {
+      "tilingMultiplier": 0.85,
+      "contrastMultiplier": 1,
+      "rust": {
+        "multiplier": 1,
+        "coverageMultiplier": 1.05,
+        "conditionCurve": [
+          1,
+          0.95,
+          0.7,
+          0.4,
+          0.2,
+          0.1,
+          0.035,
+          0
+        ]
+      },
+      "dust": {
+        "multiplier": 1,
+        "coverageMultiplier": 1.15,
+        "conditionCurve": [
+          1,
+          0.95,
+          0.84,
+          0.7,
+          0.54,
+          0.4,
+          0.23,
+          0
+        ]
+      },
+      "scratch": {
+        "multiplier": 1,
+        "coverageMultiplier": 1.35,
+        "conditionCurve": [
+          1,
+          0.95,
+          0.8,
+          0.63,
+          0.48,
+          0.35,
+          0.18,
+          0
+        ]
+      },
+      "wear": {
+        "multiplier": 1,
+        "coverageMultiplier": 1.1,
+        "conditionCurve": [
+          1,
+          0.92,
+          0.77,
+          0.6,
+          0.4,
+          0.25,
+          0.12,
+          0
+        ]
+      },
+      "damage": {
+        "multiplier": 1,
+        "coverageMultiplier": 1,
+        "conditionCurve": [
+          0.82,
+          0.75,
+          0.6,
+          0.42,
+          0.23,
+          0.1,
+          0.045,
+          0
+        ]
+      }
+    },
+    "vehicle_generation_config": {
+      "bargainChance": 0.11999999731779099,
+      "bargainMinimum": 0.7200000286102295,
+      "bargainMaximum": 0.8600000143051147,
+      "regularMinimum": 0.9399999976158142,
+      "regularMaximum": 1.1200000047683716,
+      "minimumCondition": 15,
+      "maximumCondition": 100,
+      "minimumPaintCondition": 15,
+      "maximumPaintCondition": 100,
+      "paintConditionLossPerYear": 0,
+      "paintConditionLossPer100000Km": 0,
+      "paintConditionVehicleInfluence": 0,
+      "listingCapacity": 0
+    },
+    "economy_config": {
+      "ageLossRate": 0.06499999761581421,
+      "ageValueFloor": 0.18000000715255737,
+      "mileageValueFloor": 0.25,
+      "mileageValueDivisor": 800000,
+      "conditionValueFloor": 0.44999998807907104,
+      "paintConditionValueFloor": 0.8500000238418579,
+      "demandStep": 0.019999999552965164,
+      "demandCap": 0.07999999821186066,
+      "highMileageDemandPenalty": 0.009999999776482582,
+      "poorConditionDemandPenalty": 0.009999999776482582,
+      "minimumAskingMultiplier": 0.800000011920929,
+      "maximumAskingMultiplier": 1.5,
+      "saleXpRate": 0.0010000000474974513,
+      "preferredPaintInterestBonus": 0.08,
+      "preferredPaintWillingnessPremium": 0.03
+    },
+    "energy_config": {
+      "purchaseEnergy": 10,
+      "instantDeliveryEnergy": 10,
+      "upgradeBayEnergy": 15,
+      "scrapEnergy": 20,
+      "purchaseBayEnergy": 30,
+      "changeListingPriceEnergy": 5
+    },
+    "negotiation_config": {
+      "acceptanceWindow": 0.22,
+      "acceptanceExponent": 1.25,
+      "personalities": {
+        "normal": {
+          "weight": 40,
+          "initialMin": 0.84,
+          "initialMax": 0.93,
+          "willingness": 1.1,
+          "counterStep": 0.055,
+          "flexibility": 0.7,
+          "preferenceSensitivity": 0.65,
+          "maxRounds": 4,
+          "walkAway": 0.12,
+          "interestMultiplier": 1
+        },
+        "bargainHunter": {
+          "weight": 25,
+          "initialMin": 0.71,
+          "initialMax": 0.82,
+          "willingness": 0.98,
+          "counterStep": 0.04,
+          "flexibility": 0.5,
+          "preferenceSensitivity": 0.45,
+          "maxRounds": 5,
+          "walkAway": 0.21,
+          "interestMultiplier": 0.9
+        },
+        "impatient": {
+          "weight": 15,
+          "initialMin": 0.9,
+          "initialMax": 0.98,
+          "willingness": 1.13,
+          "counterStep": 0.07,
+          "flexibility": 0.55,
+          "preferenceSensitivity": 0.4,
+          "maxRounds": 3,
+          "walkAway": 0.33,
+          "interestMultiplier": 0.9
+        },
+        "selective": {
+          "weight": 15,
+          "initialMin": 0.82,
+          "initialMax": 0.92,
+          "willingness": 1.06,
+          "counterStep": 0.05,
+          "flexibility": 0.58,
+          "preferenceSensitivity": 1.15,
+          "maxRounds": 4,
+          "walkAway": 0.24,
+          "interestMultiplier": 0.95
+        },
+        "enthusiastic": {
+          "weight": 5,
+          "initialMin": 0.96,
+          "initialMax": 1.06,
+          "willingness": 1.25,
+          "counterStep": 0.09,
+          "flexibility": 0.85,
+          "preferenceSensitivity": 0.85,
+          "maxRounds": 5,
+          "walkAway": 0.07,
+          "interestMultiplier": 1.2
+        }
+      }
+    },
+    "customer_config": {
+      "buyWeight": 55,
+      "rentWeight": 20,
+      "repairWeight": 15,
+      "paintWeight": 10
+    },
+    "rental_config": {
+      "isEnabled": true,
+      "unlockLevel": 1,
+      "customerQueueCapacity": 3,
+      "minimumRentalHours": 1,
+      "maximumRentalHours": 5,
+      "gameplaySecondsPerRentalHour": 60,
+      "marketValuePerRentalHour": 0.014999999664723873,
+      "incomeMultiplier": 1,
+      "minimumHourlyRate": 25,
+      "maximumHourlyRate": 5000,
+      "hourlyRateIncrement": 5,
+      "completionXp": 20,
+      "showReturnNotification": true,
+      "perfectReturnWeight": 70,
+      "minorDamageWeight": 20,
+      "moderateDamageWeight": 8,
+      "majorDamageWeight": 2,
+      "minorReturnCondition": {
+        "x": 90,
+        "y": 99
+      },
+      "moderateReturnCondition": {
+        "x": 75,
+        "y": 89
+      },
+      "majorReturnCondition": {
+        "x": 60,
+        "y": 74
+      },
+      "paintDeteriorationChance": 0.20000000298023224,
+      "minimumPaintDeterioration": 5,
+      "maximumPaintDeterioration": 15,
+      "mileagePerRentalHour": 35
+    },
+    "repair_config": {
+      "isEnabled": true,
+      "allowCustomerServices": true,
+      "repairTargetCondition": 100,
+      "minimumRepairExpense": 0,
+      "maximumRepairExpense": 10000,
+      "repairCostPerConditionPoint": 5,
+      "customerConditionMinimum": 45,
+      "customerConditionMaximum": 85,
+      "playerServiceCost": 500,
+      "serviceDurationSeconds": 60,
+      "customerServicePayment": 1000,
+      "serviceIncomeMultiplier": 1,
+      "normalQueueCapacity": 5,
+      "priorityQueueCapacity": 3,
+      "bayCapacity": 3,
+      "completionXp": 15,
+      "completionCashReward": 0,
+      "showCompletionNotification": true,
+      "repairReferenceRate": 0.35
+    },
+    "paint_config": {
+      "isEnabled": true,
+      "allowCustomerServices": true,
+      "paintTargetCondition": 100,
+      "customerPaintConditionMinimum": 45,
+      "customerPaintConditionMaximum": 85,
+      "playerServiceCost": 500,
+      "serviceDurationSeconds": 60,
+      "customerServicePayment": 1000,
+      "serviceIncomeMultiplier": 1,
+      "normalQueueCapacity": 5,
+      "priorityQueueCapacity": 3,
+      "bayCapacity": 3,
+      "completionXp": 15,
+      "completionCashReward": 0,
+      "showCompletionNotification": true,
+      "paintReferenceRate": 0.1,
+      "minimumPaintExpense": 100,
+      "maximumPaintExpense": 10000,
+      "paintColorChangeExpense": 500
+    },
+    "combined_order_config": {
+      "requestChancePercent": 25,
+      "supportedServices": 15,
+      "combinationWeights": {
+        "x": 1,
+        "y": 1,
+        "z": 1,
+        "w": 1
+      },
+      "unlockLevel": 1,
+      "minimumRequiredCondition": 85,
+      "requiredConditionPercent": 100,
+      "minimumRequiredPaintCondition": 85,
+      "requiredPaintConditionPercent": 100,
+      "additionalPaymentMultiplier": 1,
+      "maximumActiveOrders": 3,
+      "priorityQueueCapacity": 3,
+      "completionXp": 25
+    }
+  },
+  "groupDescriptions": {
+    "config_metadata": "Application schema, revision, catalog version and inclusive compatible game versions.",
+    "player_config": "New player cash and energy only. Existing profiles retain their saved balances.",
+    "progression_config": "Starting level, initial XP and first XP threshold for new profiles.",
+    "vehicle_catalog": "Installed catalog with canonical IDs and approved prefab mappings. Availability affects future generation.",
+    "facility_unlock_config": "Stable facility and parking IDs, levels, costs, modes, dependencies and availability.",
+    "vehicle_visual_config": "Visual-only surface intensity and coverage by effect, paint contrast, tiling and condition curves.",
+    "vehicle_generation_config": "Supplier bargains, price factors, generated vehicle and paint condition, and listing cap.",
+    "economy_config": "Vehicle and paint depreciation, demand, asking price limits, sale XP basis and buyer-specific paint bonuses.",
+    "energy_config": "Energy charges for future actions. Units are energy points.",
+    "negotiation_config": "Buyer personality weights, offer and counteroffer behavior, preferences and acceptance response.",
+    "customer_config": "Relative weights for eligible buyer, rental, repair and paint arrivals.",
+    "rental_config": "New rental rates, mileage, availability, rewards and internal vehicle and paint deterioration settings.",
+    "repair_config": "New repair reference rates, expense bounds, duration, rewards and capacity.",
+    "paint_config": "New paint reference rates, expense bounds, recolor fee, restoration target, rewards and capacity.",
+    "combined_order_config": "New combined requests, eligible combinations, vehicle and paint requirements, rewards and admission limits."
+  },
+  "ranges": {
+    "bargainChance": [
+      0,
+      1,
+      false
+    ],
+    "bargainMinimum": [
+      0.01,
+      10,
+      false
+    ],
+    "bargainMaximum": [
+      0.01,
+      10,
+      false
+    ],
+    "regularMinimum": [
+      0.01,
+      10,
+      false
+    ],
+    "regularMaximum": [
+      0.01,
+      10,
+      false
+    ],
+    "minimumCondition": [
+      0,
+      100,
+      true
+    ],
+    "maximumCondition": [
+      0,
+      100,
+      true
+    ],
+    "minimumPaintCondition": [
+      0,
+      100,
+      true
+    ],
+    "maximumPaintCondition": [
+      0,
+      100,
+      true
+    ],
+    "paintConditionLossPerYear": [
+      0,
+      10,
+      false
+    ],
+    "paintConditionLossPer100000Km": [
+      0,
+      100,
+      false
+    ],
+    "paintConditionVehicleInfluence": [
+      0,
+      1,
+      false
+    ],
+    "listingCapacity": [
+      0,
+      500,
+      true
+    ],
+    "ageLossRate": [
+      0,
+      1,
+      false
+    ],
+    "ageValueFloor": [
+      0.01,
+      1,
+      false
+    ],
+    "mileageValueFloor": [
+      0.01,
+      1,
+      false
+    ],
+    "mileageValueDivisor": [
+      1,
+      2000000,
+      true
+    ],
+    "conditionValueFloor": [
+      0.01,
+      1,
+      false
+    ],
+    "paintConditionValueFloor": [
+      0.01,
+      1,
+      false
+    ],
+    "demandStep": [
+      0,
+      0.2,
+      false
+    ],
+    "demandCap": [
+      0,
+      0.5,
+      false
+    ],
+    "highMileageDemandPenalty": [
+      0,
+      0.2,
+      false
+    ],
+    "poorConditionDemandPenalty": [
+      0,
+      0.2,
+      false
+    ],
+    "preferredPaintInterestBonus": [
+      0,
+      1,
+      false
+    ],
+    "preferredPaintWillingnessPremium": [
+      0,
+      1,
+      false
+    ],
+    "minimumAskingMultiplier": [
+      0.01,
+      10,
+      false
+    ],
+    "maximumAskingMultiplier": [
+      0.01,
+      10,
+      false
+    ],
+    "saleXpRate": [
+      0,
+      0.01,
+      false
+    ],
+    "purchaseEnergy": [
+      0,
+      100,
+      true
+    ],
+    "instantDeliveryEnergy": [
+      0,
+      100,
+      true
+    ],
+    "upgradeBayEnergy": [
+      0,
+      100,
+      true
+    ],
+    "scrapEnergy": [
+      0,
+      100,
+      true
+    ],
+    "purchaseBayEnergy": [
+      0,
+      100,
+      true
+    ],
+    "changeListingPriceEnergy": [
+      0,
+      100,
+      true
+    ],
+    "buyWeight": [
+      0,
+      100,
+      true
+    ],
+    "rentWeight": [
+      0,
+      100,
+      true
+    ],
+    "repairWeight": [
+      0,
+      100,
+      true
+    ],
+    "paintWeight": [
+      0,
+      100,
+      true
+    ],
+    "mileagePerRentalHour": [
+      0,
+      1000,
+      true
+    ],
+    "customerQueueCapacity": [
+      0,
+      30,
+      true
+    ],
+    "minimumRentalHours": [
+      1,
+      168,
+      true
+    ],
+    "maximumRentalHours": [
+      1,
+      168,
+      true
+    ],
+    "marketValuePerRentalHour": [
+      0,
+      1,
+      false
+    ],
+    "incomeMultiplier": [
+      0,
+      10,
+      false
+    ],
+    "minimumHourlyRate": [
+      1,
+      1000000,
+      true
+    ],
+    "maximumHourlyRate": [
+      1,
+      1000000,
+      true
+    ],
+    "hourlyRateIncrement": [
+      1,
+      1000000,
+      true
+    ],
+    "completionXp": [
+      0,
+      100000,
+      true
+    ],
+    "perfectReturnWeight": [
+      0,
+      100,
+      true
+    ],
+    "minorDamageWeight": [
+      0,
+      100,
+      true
+    ],
+    "moderateDamageWeight": [
+      0,
+      100,
+      true
+    ],
+    "majorDamageWeight": [
+      0,
+      100,
+      true
+    ],
+    "paintDeteriorationChance": [
+      0,
+      1,
+      false
+    ],
+    "minimumPaintDeterioration": [
+      0,
+      100,
+      true
+    ],
+    "maximumPaintDeterioration": [
+      0,
+      100,
+      true
+    ],
+    "repairTargetCondition": [
+      1,
+      100,
+      true
+    ],
+    "minimumRepairExpense": [
+      0,
+      1000000,
+      true
+    ],
+    "maximumRepairExpense": [
+      0,
+      1000000,
+      true
+    ],
+    "repairCostPerConditionPoint": [
+      0,
+      10000,
+      true
+    ],
+    "customerConditionMinimum": [
+      0,
+      99,
+      true
+    ],
+    "customerConditionMaximum": [
+      0,
+      99,
+      true
+    ],
+    "paintTargetCondition": [
+      1,
+      100,
+      true
+    ],
+    "customerPaintConditionMinimum": [
+      0,
+      99,
+      true
+    ],
+    "customerPaintConditionMaximum": [
+      0,
+      99,
+      true
+    ],
+    "playerServiceCost": [
+      0,
+      1000000,
+      true
+    ],
+    "serviceDurationSeconds": [
+      1,
+      86400,
+      true
+    ],
+    "customerServicePayment": [
+      0,
+      1000000,
+      true
+    ],
+    "serviceIncomeMultiplier": [
+      0,
+      10,
+      false
+    ],
+    "normalQueueCapacity": [
+      0,
+      50,
+      true
+    ],
+    "priorityQueueCapacity": [
+      0,
+      50,
+      true
+    ],
+    "bayCapacity": [
+      1,
+      3,
+      true
+    ],
+    "vehicleTransferSpeed": [
+      0.1,
+      30,
+      false
+    ],
+    "vehicleRotationSpeed": [
+      1,
+      360,
+      false
+    ],
+    "shutterOpenDurationSeconds": [
+      0.1,
+      10,
+      false
+    ],
+    "shutterCloseDurationSeconds": [
+      0.1,
+      10,
+      false
+    ],
+    "completionCashReward": [
+      0,
+      1000000,
+      true
+    ],
+    "repairReferenceRate": [
+      0,
+      2,
+      false
+    ],
+    "paintReferenceRate": [
+      0,
+      2,
+      false
+    ],
+    "minimumPaintExpense": [
+      0,
+      1000000,
+      true
+    ],
+    "maximumPaintExpense": [
+      0,
+      1000000,
+      true
+    ],
+    "paintColorChangeExpense": [
+      0,
+      1000000,
+      true
+    ],
+    "requestChancePercent": [
+      0,
+      100,
+      false
+    ],
+    "minimumRequiredCondition": [
+      0,
+      100,
+      true
+    ],
+    "requiredConditionPercent": [
+      0,
+      100,
+      true
+    ],
+    "minimumRequiredPaintCondition": [
+      1,
+      100,
+      true
+    ],
+    "requiredPaintConditionPercent": [
+      1,
+      100,
+      true
+    ],
+    "additionalPaymentMultiplier": [
+      0,
+      10,
+      false
+    ],
+    "maximumActiveOrders": [
+      0,
+      50,
+      true
+    ],
+    "customerWaitSeconds": [
+      1,
+      86400,
+      true
+    ],
+    "startingMoney": [
+      0,
+      2147483647,
+      true
+    ],
+    "startingEnergy": [
+      0,
+      100,
+      true
+    ],
+    "startingLevel": [
+      1,
+      1000,
+      true
+    ],
+    "startingXp": [
+      0,
+      2147483646,
+      true
+    ],
+    "xpToNextLevel": [
+      1,
+      2147483647,
+      true
+    ],
+    "unlockLevel": [
+      1,
+      1000,
+      true
+    ],
+    "gameplaySecondsPerRentalHour": [
+      1,
+      86400,
+      true
+    ],
+    "supportedServices": [
+      0,
+      15,
+      true
+    ],
+    "acceptanceWindow": [
+      0.01,
+      1
+    ],
+    "acceptanceExponent": [
+      0.1,
+      5
+    ],
+    "weight": [
+      0,
+      100
+    ],
+    "initialMin": [
+      0.1,
+      3
+    ],
+    "initialMax": [
+      0.1,
+      3
+    ],
+    "willingness": [
+      0.1,
+      3
+    ],
+    "counterStep": [
+      0.01,
+      0.5
+    ],
+    "flexibility": [
+      0,
+      1
+    ],
+    "preferenceSensitivity": [
+      0,
+      2
+    ],
+    "maxRounds": [
+      1,
+      10,
+      true
+    ],
+    "walkAway": [
+      0,
+      1
+    ],
+    "interestMultiplier": [
+      0,
+      3
+    ],
+    "tilingMultiplier": [
+      0.5,
+      2
+    ],
+    "contrastMultiplier": [
+      0.5,
+      1.5
+    ],
+    "multiplier": [
+      0,
+      2
+    ],
+    "coverageMultiplier": [
+      0.5,
+      2
+    ]
+  },
+  "descriptions": {
+    "bargainChance": "Probability that a newly generated supplier offer uses the bargain price range.",
+    "bargainMinimum": "Minimum bargain purchase price as a multiple of the vehicle’s market value.",
+    "bargainMaximum": "Maximum bargain purchase price as a multiple of market value.",
+    "regularMinimum": "Minimum regular purchase price as a multiple of market value.",
+    "regularMaximum": "Maximum regular purchase price as a multiple of market value.",
+    "minimumCondition": "Minimum condition score for newly generated vehicles, on the 0–100 scale.",
+    "maximumCondition": "Maximum condition score for newly generated vehicles, on the 0–100 scale.",
+    "minimumPaintCondition": "Minimum paint condition for newly generated vehicles.",
+    "maximumPaintCondition": "Maximum paint condition for newly generated vehicles before optional influences.",
+    "paintConditionLossPerYear": "Points removed from the generated paint ceiling per year of vehicle age.",
+    "paintConditionLossPer100000Km": "Points removed from the generated paint ceiling per 100,000 km.",
+    "paintConditionVehicleInfluence": "Fraction of missing vehicle condition points removed from the generated paint ceiling.",
+    "listingCapacity": "Number of catalog entries shown by the supplier, in catalog order. Zero shows the full catalog.",
+    "ageLossRate": "Exponential depreciation rate per year of age.",
+    "ageValueFloor": "Minimum market value fraction after age depreciation.",
+    "mileageValueFloor": "Minimum market value fraction after mileage depreciation.",
+    "mileageValueDivisor": "Kilometer divisor for linear mileage depreciation.",
+    "conditionValueFloor": "Market value fraction at zero condition. Perfect condition uses full value.",
+    "paintConditionValueFloor": "Market value fraction at zero paint condition. Perfect paint uses full value.",
+    "demandStep": "Change per daily demand step in the seven-day cycle.",
+    "demandCap": "Maximum absolute market demand adjustment.",
+    "highMileageDemandPenalty": "Demand penalty for mileage of 150,000 km or more.",
+    "poorConditionDemandPenalty": "Demand penalty for condition below 40.",
+    "preferredPaintInterestBonus": "Buyer-specific interest bonus for a preferred color.",
+    "preferredPaintWillingnessPremium": "Buyer-specific willingness premium for a preferred color.",
+    "minimumAskingMultiplier": "Minimum asking price as a multiple of current market value.",
+    "maximumAskingMultiplier": "Maximum asking price as a multiple of current market value.",
+    "saleXpRate": "XP basis per dollar of market value on newly generated vehicles. The sale applies its existing XP scaling and limits.",
+    "purchaseEnergy": "Energy required for a regular vehicle purchase.",
+    "instantDeliveryEnergy": "Energy required to complete a delivery instantly.",
+    "upgradeBayEnergy": "Energy required to upgrade a parking bay.",
+    "scrapEnergy": "Energy required to scrap a vehicle.",
+    "purchaseBayEnergy": "Energy required to purchase a parking bay.",
+    "changeListingPriceEnergy": "Energy required to change a vehicle’s asking price.",
+    "buyWeight": "Relative weight for buyers. All four weights are normalized together.",
+    "rentWeight": "Relative weight for rental requests.",
+    "repairWeight": "Relative weight for repair requests.",
+    "paintWeight": "Relative weight for paint requests.",
+    "isEnabled": "Accept new jobs. Existing accepted jobs continue if disabled.",
+    "unlockLevel": "Player level required to list and rent vehicles.",
+    "customerQueueCapacity": "Maximum unaccepted rental customers, also limited by usable waiting positions.",
+    "minimumRentalHours": "Shortest rental a customer can request, in game hours.",
+    "maximumRentalHours": "Longest rental a customer can request, in game hours.",
+    "gameplaySecondsPerRentalHour": "Active gameplay seconds per in-game rental hour. The longest booking is limited to 86400 gameplay seconds.",
+    "marketValuePerRentalHour": "Fraction of individual market value charged for one rental hour before the income multiplier and hourly limits.",
+    "incomeMultiplier": "Multiplier applied to the base hourly rate.",
+    "minimumHourlyRate": "Minimum price for one rental hour.",
+    "maximumHourlyRate": "Maximum price for one rental hour, at least the minimum.",
+    "hourlyRateIncrement": "Round each new hourly quote to the nearest multiple of this amount, then apply hourly bounds.",
+    "completionXp": "XP granted once on combined order completion.",
+    "showReturnNotification": "Show a notification when the rental returns.",
+    "perfectReturnWeight": "Relative weight for returns at 100% condition.",
+    "minorDamageWeight": "Relative weight for minor damage.",
+    "moderateDamageWeight": "Relative weight for moderate damage.",
+    "majorDamageWeight": "Relative weight for major damage.",
+    "minorReturnCondition": "Inclusive condition range for minor damage, ordered within 1–99%.",
+    "moderateReturnCondition": "Inclusive condition range for moderate damage, below the minor range.",
+    "majorReturnCondition": "Inclusive condition range for major damage, below the moderate range.",
+    "paintDeteriorationChance": "Independent probability of paint deterioration when a new rental returns.",
+    "minimumPaintDeterioration": "Minimum paint condition points lost if deterioration occurs.",
+    "maximumPaintDeterioration": "Maximum paint condition points lost if deterioration occurs.",
+    "allowCustomerServices": "Allow this shop's customer offers when scene staging and queues are available.",
+    "repairTargetCondition": "Target condition after repair, on the 0–100 condition scale.",
+    "minimumRepairExpense": "Minimum repair expense in cash.",
+    "maximumRepairExpense": "Maximum repair expense in cash.",
+    "repairCostPerConditionPoint": "Extra cash charged per condition point restored.",
+    "customerConditionMinimum": "Minimum starting condition for generated customer vehicles.",
+    "customerConditionMaximum": "Maximum starting condition for generated customer vehicles.",
+    "paintTargetCondition": "Default paint condition target for new paint restoration jobs.",
+    "customerPaintConditionMinimum": "Minimum starting paint condition for generated paint customers' vehicles.",
+    "customerPaintConditionMaximum": "Maximum starting paint condition for generated paint customers' vehicles.",
+    "playerServiceCost": "Cash charged when the player pays for this service.",
+    "serviceDurationSeconds": "Real-time seconds from service start to completion.",
+    "customerServicePayment": "Cash paid by a customer for this service.",
+    "serviceIncomeMultiplier": "Multiplier for a new customer service quote. Accepted quotes retain their original amount.",
+    "normalQueueCapacity": "Number of waiting normal jobs, excluding active jobs.",
+    "priorityQueueCapacity": "Maximum combined jobs waiting for dispatch across both shops. Each shop still has its own priority queue capacity.",
+    "bayCapacity": "Maximum concurrent jobs. The existing shop has three physical bays.",
+    "vehicleTransferSpeed": "Vehicle transfer movement in Unity world units per second.",
+    "vehicleRotationSpeed": "Vehicle turning rate in degrees per second.",
+    "shutterOpenDurationSeconds": "Target shutter opening time in seconds. This does not change the current animations.",
+    "shutterCloseDurationSeconds": "Target shutter closing time in seconds. This does not change the current animations.",
+    "completionCashReward": "Additional cash reward granted once on combined order completion.",
+    "showCompletionNotification": "Show a side notification when a vehicle is back at its parking or collection spot.",
+    "requestChancePercent": "Percent of eligible future requests that ask for a supported combination.",
+    "combinationWeights": "Relative weights for Buy + Repair, Buy + Paint, Buy + Repair + Paint, and Repair + Paint.",
+    "requiredConditionPercent": "Minimum vehicle condition percent required at completion.",
+    "minimumRequiredPaintCondition": "Lowest requested paint condition for new combined orders involving paint.",
+    "requiredPaintConditionPercent": "Highest requested paint condition for new combined orders involving paint.",
+    "additionalPaymentMultiplier": "Multiplier applied to the additional service payment when an offer is created.",
+    "maximumActiveOrders": "Maximum simultaneous confirmed combined orders.",
+    "customerWaitSeconds": "Seconds until a confirmed but unstarted order expires, when Expire After Wait is selected."
+  }
+}

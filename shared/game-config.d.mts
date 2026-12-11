@@ -1,0 +1,12 @@
+export type Json = null|boolean|number|string|Json[]|{[key:string]:Json};
+export type Fields = Record<string,Json>;
+export const bundledDefaults: Fields;
+export const groupDescriptions: Record<string,string>;
+export const descriptions: Record<string,string|undefined>;
+export const ranges: Record<string,[number,number,boolean?]|undefined>;
+export const facilityModes: string[];
+export const legacyDefaults: Record<string,number>;
+export function record(value: unknown): value is Fields;
+export function effectiveGroup(defaults:Json,supplied:Json|undefined):Json;
+export function validateConfiguration(values:Fields):string[];
+export function parseStrictJson(source:string,group?:string):Json;

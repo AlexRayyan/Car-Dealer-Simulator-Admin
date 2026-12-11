@@ -15,7 +15,7 @@ export function validateDraft(x,allowExpired=false){
  return {type:x.type,title:x.title.trim(),target:x.target,resource:x.type==='announcement'?null:x.resource,amount:x.type==='announcement'?null:x.amount,direction:x.type==='adjustment'?x.direction:'add',reason:x.type==='adjustment'?x.reason.trim():'',inform:x.type==='announcement'||x.inform,message:x.inform||x.type==='announcement'?x.message.trim():'',expiry:x.expiry||null,limit:x.type==='voucher'?x.limit:null,perPlayer:x.type==='voucher'?x.perPlayer:null};
 }
 let cached;
-async function writer(env){
+export async function draftWriterToken(env){
  if(cached&&cached.expires>Date.now()+60000)return cached.token;
  const c=JSON.parse(env.FIREBASE_DRAFT_WRITER_JSON);
  if(c.project_id!==project||c.client_email!=='cds-admin-draft-writer@'+project+'.iam.gserviceaccount.com')throw Error('Writer mismatch');
@@ -37,7 +37,7 @@ export function revisionWrite(id,actor,payload,parent,action,requestId){
  return doc;
 }
 function unpack(x){const f=x.fields;return {id:x.name.split('/').pop(),actor:f.actor.stringValue,payload:JSON.parse(f.payload.stringValue),createdAt:f.createdAt?.timestampValue,status:f.status?.stringValue||'draft',action:f.action?.stringValue||'create',parentId:f.parentId?.stringValue||null,rootId:f.rootId?.stringValue||x.name.split('/').pop()};}
-export async function draftApi(request,env,identity,json,deps={readToken:accessToken,writeToken:writer,fetcher:fetch}){
+export async function draftApi(request,env,identity,json,deps={readToken:accessToken,writeToken:draftWriterToken,fetcher:fetch}){
  const {readToken,writeToken,fetcher}=deps;
  const url=new URL(request.url);
  if(url.pathname.endsWith('/status')&&request.method==='GET')return json({enabled:enabled(env),delivery:false});

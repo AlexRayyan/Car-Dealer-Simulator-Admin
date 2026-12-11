@@ -1,3 +1,4 @@
+import {remoteConfigApi} from './remote-config.mjs';
 import {draftApi} from './drafts.mjs';
 import {readPlayers,countPlayers,playerSnapshot,playerErrorCode} from './players.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
@@ -25,6 +26,7 @@ export default {async fetch(request,env){
  if(path==='/api/players'&&request.method==='GET'){if(!env.FIREBASE_SERVICE_ACCOUNT_JSON)return json({error:'Firestore credentials missing',code:'CONFIG_MISSING'},503);try{return json(await readPlayers(new URL(request.url),env));}catch(e){return json({error:'Player data unavailable',code:playerErrorCode(e)},503);}}
  if(path==='/api/players/snapshot'&&request.method==='GET'){try{return json(await playerSnapshot(env));}catch(e){return json({error:'Snapshot unavailable',code:playerErrorCode(e)},503);}}
  if(path==='/api/players/count'&&request.method==='GET'){try{return json(await countPlayers(env));}catch(e){return json({error:'Count unavailable',code:playerErrorCode(e)},503);}}
+ if(path==='/api/remote-config'||path.startsWith('/api/remote-config/'))return remoteConfigApi(request,env,identity,json);
  if(path==='/api/drafts'||path==='/api/drafts/status')return draftApi(request,env,identity,json);
  return json({error:'Not found'},404);
 }};

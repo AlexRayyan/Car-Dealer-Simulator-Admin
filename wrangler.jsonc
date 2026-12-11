@@ -12,5 +12,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "main": "worker/index.mjs",
-  "keep_vars": true
+  "keep_vars": true,
+  "vars": { "REMOTE_CONFIG_PUBLISH_ENABLED": "false" },
+  "ratelimits": [{ "name": "REMOTE_CONFIG_RATE_LIMITER", "namespace_id": "60501", "simple": { "limit": 20, "period": 60 } }]
 }
