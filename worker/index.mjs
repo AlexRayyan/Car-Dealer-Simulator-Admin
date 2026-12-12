@@ -1,4 +1,7 @@
-import {draftApi} from './drafts.mjs';
+import {remoteConfigApi} from './remote-config.mjs';
+import {draftApi,unpack} from './drafts.mjs';
+import {configurationBindings,sandboxAuditAccessToken,sandboxProject} from './remote-config-firebase.mjs';
+import {workerFetch} from './players.mjs';
 import {readPlayers,countPlayers,playerSnapshot,playerErrorCode} from './players.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 const project='car-dealer-simulator-3aa57';
@@ -25,6 +28,28 @@ export default {async fetch(request,env){
  if(path==='/api/players'&&request.method==='GET'){if(!env.FIREBASE_SERVICE_ACCOUNT_JSON)return json({error:'Firestore credentials missing',code:'CONFIG_MISSING'},503);try{return json(await readPlayers(new URL(request.url),env));}catch(e){return json({error:'Player data unavailable',code:playerErrorCode(e)},503);}}
  if(path==='/api/players/snapshot'&&request.method==='GET'){try{return json(await playerSnapshot(env));}catch(e){return json({error:'Snapshot unavailable',code:playerErrorCode(e)},503);}}
  if(path==='/api/players/count'&&request.method==='GET'){try{return json(await countPlayers(env));}catch(e){return json({error:'Count unavailable',code:playerErrorCode(e)},503);}}
+ if(path==='/api/sandbox/remote-config'||path.startsWith('/api/sandbox/remote-config/'))return remoteConfigApi(request,env,identity,json,{environment:'sandbox'});
+ if(path==='/api/sandbox/audit'&&request.method==='GET')return sandboxAudit(request,env,identity,json);
+ if(path.startsWith('/api/sandbox/'))return json({error:'This module is not available in Sandbox.'},404);
+ if(path==='/api/remote-config'||path.startsWith('/api/remote-config/'))return remoteConfigApi(request,env,identity,json);
  if(path==='/api/drafts'||path==='/api/drafts/status')return draftApi(request,env,identity,json);
  return json({error:'Not found'},404);
 }};
+
+// Only the sandbox audit credential and endpoint may be used in this route.
+export async function sandboxAudit(request,rawEnv,identity,respond,{fetcher=workerFetch,getToken=sandboxAuditAccessToken}={}){
+ const env=configurationBindings(rawEnv,'sandbox');
+ if(!env.FIREBASE_DRAFT_WRITER_JSON)return respond({error:'Sandbox audit storage is not configured.'},503);
+ try{
+  const rate=await env.REMOTE_CONFIG_RATE_LIMITER?.limit({key:identity.uid+':sandbox:audit'});
+  if(!rate?.success)return respond({error:'Sandbox audit request limit reached or unavailable.'},429);
+  const cursor=new URL(request.url).searchParams.get('cursor');
+  if(cursor&&(cursor.length>1024||!/^[\x21-\x7e]+$/.test(cursor)))return respond({error:'Invalid cursor.'},400);
+  const token=await getToken(env,fetcher);
+  const target=new URL('https://firestore.googleapis.com/v1/projects/'+sandboxProject+'/databases/(default)/documents/cdsAdminDrafts');
+  target.searchParams.set('pageSize','20');target.searchParams.set('orderBy','createdAt desc');if(cursor)target.searchParams.set('pageToken',cursor);
+  const r=await fetcher(target.href.replace(/\+/g,'%20'),{redirect:'error',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+token}});
+  if(!r.ok)throw Error();const data=await r.json();
+  return respond({records:(data.documents||[]).map(unpack),nextCursor:data.nextPageToken||null});
+ }catch{return respond({error:'Sandbox audit storage unavailable. Check sandbox Firestore and IAM.'},503);}
+}

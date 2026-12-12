@@ -1,6 +1,7 @@
 {
   "name": "car-dealer-simulator-admin",
   "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["fetch_redirect_error"],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
@@ -12,5 +13,6 @@
   "workers_dev": true,
   "preview_urls": false,
   "main": "worker/index.mjs",
-  "keep_vars": true
+  "keep_vars": true,
+  "ratelimits": [{ "name": "REMOTE_CONFIG_RATE_LIMITER", "namespace_id": "60501", "simple": { "limit": 20, "period": 60 } }]
 }

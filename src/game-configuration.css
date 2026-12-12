@@ -1,0 +1,52 @@
+.cfg-panel{padding:clamp(1rem,2vw,1.7rem);min-width:0}
+.cfg-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.75rem;margin:1.15rem 0}
+.cfg-meta div,.cfg-field,.cfg-details,.cfg-curve{padding:.8rem;border:1px solid var(--line,#8885);border-radius:.6rem;min-width:0}
+.cfg-meta dt,.cfg-field small,.cfg-table small{font-size:.83rem;opacity:.8}
+.cfg-meta dd{margin:.35rem 0 0;font-weight:650;overflow-wrap:anywhere}
+.cfg-toolbar,.cfg-history{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.9rem 0}
+.cfg-toolbar strong{margin-right:auto}
+.cfg-layout{display:grid;grid-template-columns:175px minmax(0,1fr);gap:clamp(.75rem,2vw,1.5rem)}
+.cfg-modules{display:grid;gap:.3rem;align-content:start}
+.cfg-modules button{text-align:left;white-space:normal;min-height:2.4rem}
+.cfg-modules button[aria-pressed=true]{border-color:currentColor;font-weight:700}
+.cfg-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:.65rem}
+.cfg-field,.cfg-field label{display:grid;align-content:start;gap:.4rem}
+.cfg-field input:not([type=checkbox]),.cfg-field select{min-width:0;width:100%}
+.cfg-details,.cfg-curve{grid-column:1/-1}
+.cfg-details summary,.cfg-alert summary{cursor:pointer}
+.cfg-details[open]>summary{margin-bottom:.75rem}
+.cfg-curve div{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.65rem;margin:.8rem 0}
+.cfg-curve label,.cfg-json{display:grid;gap:.35rem}
+.cfg-curve input{width:100%}
+.cfg-check{display:flex!important;align-items:center;gap:.6rem;margin:.55rem 0}
+.cfg-reset{justify-self:start;font-size:.82rem}
+.cfg-table{max-width:100%;overflow:auto;margin:.75rem 0}
+.cfg-table table{border-collapse:collapse;width:100%}
+.cfg-table td,.cfg-table th{padding:.45rem .6rem;text-align:left;border-bottom:1px solid var(--line,#8885);overflow-wrap:anywhere}
+.cfg-table th small{display:block;margin:.2rem 0 0;min-width:120px}
+.cfg-table input[type=number]{width:6.5rem}
+.cfg-table select{min-width:7rem}
+.cfg-group-row{padding-top:.9rem!important}
+.cfg-json textarea{resize:vertical;min-height:17rem;font:inherit;font-family:Consolas,monospace;width:100%;margin-bottom:.7rem}
+.cfg-alert{white-space:pre-wrap;border-left:3px solid #d6893a;padding:.5rem .8rem;margin:.8rem 0}
+@media(max-width:760px){.cfg-layout{grid-template-columns:1fr}.cfg-modules{display:flex;overflow:auto;gap:.35rem;padding-bottom:.45rem}.cfg-modules button{white-space:nowrap}}
+.cfg-catalog{border:0;padding:0;margin:0;min-width:0}
+
+/* Readable comparisons: long JSON never determines table column widths. */
+.cfg-workspace,.cfg-review-intro,.cfg-review-actions{min-width:0}
+.cfg-diff table{table-layout:fixed;min-width:520px}
+.cfg-diff-field{width:34%}
+.cfg-diff td,.cfg-diff th{vertical-align:top;overflow-wrap:anywhere;word-break:normal;padding:.75rem}
+.cfg-diff tbody th strong,.cfg-diff tbody th small{display:block;min-width:0}
+.cfg-diff tbody th small{margin:0 0 .3rem;opacity:.8}
+.cfg-diff .cfg-diff-kind{font-weight:400;margin-top:.35rem}
+.cfg-diff tbody td:nth-child(2){background:rgba(127,127,127,.035)}
+.cfg-diff tbody td:nth-child(3){background:rgba(55,145,100,.07);border-left:2px solid rgba(55,145,100,.35)}
+.cfg-diff-json summary,.cfg-diff-path summary{cursor:pointer;font-size:.85rem}
+.cfg-diff-json pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:15rem;overflow:auto;font-size:.8rem;margin:.5rem 0}
+.cfg-diff-path{font-weight:400;margin-top:.4rem}
+.cfg-diff-path code,.cfg-review-intro strong{overflow-wrap:anywhere}
+.cfg-diff-empty,.cfg-count{opacity:.8;font-size:.85rem}
+.cfg-review-actions{border-top:1px solid var(--line,#8885);padding-top:.8rem;margin-top:.8rem}
+.cfg-history select{max-width:100%}
+@media(max-width:760px){.cfg-diff{max-width:100%;overflow:auto}.cfg-history label{min-width:0;max-width:100%}.cfg-review-intro{overflow-wrap:anywhere}}
